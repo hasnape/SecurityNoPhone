@@ -30,6 +30,7 @@ function makeField(value = '') {
 
 function boot(hash = '#location_particulier') {
   const names = [
+    '#pouchModel', '#windowQty', '#opaqueQty', '#splitError', '[data-mixed]', '[data-lead-time]',
     '#offerType', '#quantity', '[data-custom-quantity-hint]', '[data-pro-min-term-note]',
     '[data-custom-no-min-term-note]', '[data-custom-pricing-notice]', '[data-event-purchase-date]',
     '[data-requested-date]', '[data-requested-date-error]', '[data-rental-fields]',
@@ -166,7 +167,7 @@ test('existing fixed packs and minimum purchase quantity stay unchanged', () => 
   assert.notEqual(f['#quantity'].validationMessage, '');
 });
 
-test('required 30-day notice still rejects a past custom rental date', () => {
+test('quantity-dependent notice still rejects a past custom rental date', () => {
   const { fields: f, trigger, set } = boot();
   set('[data-start-date]', '2020-01-01');
   trigger('[data-start-date]', 'change');
@@ -219,7 +220,7 @@ test('three-calendar-month requirement remains only on standard professional pac
 test('custom pricing follows Pro quantity bands and never undercuts comparable event package', () => {
   const cases = [
     [10, '69.00'], [49, '69.00'], [50, '109.00'], [92, '109.00'],
-    [93, '119.00'], [97, '119.00'], [98, '189.00'],
+    [93, '109.00'], [97, '109.00'], [98, '189.00'],
     [182, '189.00'], [183, '299.00'], [303, '299.00'],
     [304, '449.00'], [363, '449.00'], [364, '449.00'],
     [484, '449.00']
@@ -256,7 +257,9 @@ test('larger-than-event volumes and absent dates keep price quote-only', () => {
   set('#quantity', '10'); trigger('#quantity');
   set('[data-start-date]', ''); trigger('[data-start-date]', 'change');
   assert.equal(f['[data-total-value]'].value, '');
-  assert.match(f['[data-total-display]'].textContent, /69/);
+  assert.match(f['[data-total-display]'].textContent, /dates/);
+  assert.equal(f['[data-caution-value]'].value, '');
+  assert.equal(f['[data-caution-block]'].classList.contains('d-none'), true);
 });
 
 test('agent option does not inflate the 25% event-pack deposit', () => {
@@ -304,4 +307,41 @@ test('the displayed amount to plan is indicative and preserves unpriced custom v
   set('#quantity', '182'); trigger('#quantity');
   assert.equal(f['[data-caution-value]'].value, '247.25');
   assert.equal(f['[data-payable-estimate-group]'].classList.contains('d-none'), false);
+});
+
+test('notice switches at 101, including mixed models and changes after date input', () => {
+  for (const mode of ['#achat', '#location_particulier', '#location_pro', '#special_event']) {
+    const {fields: f, set, trigger} = boot(mode);
+    const date = mode.startsWith('#location') ? '[data-start-date]' : '[data-requested-date]';
+    set('#quantity','100'); trigger('#quantity');
+    set('#pouchModel','mixte'); trigger('#pouchModel','change');
+    set('#windowQty','90'); trigger('#windowQty');
+    assert.equal(f['#opaqueQty'].value, '10');
+    const before = f[date].min;
+    set(date,before); trigger(date,'change');
+    assert.equal(f[date].validationMessage, '');
+    set('#quantity','101'); trigger('#quantity');
+    assert.equal(f['#opaqueQty'].value,'11');
+    assert.equal((Date.parse(f[date].min)-Date.parse(before))/86400000,25);
+    assert.match(f[date].validationMessage,/30 jours/);
+    assert.equal(f['[data-total-value]'].value,'');
+    set('#quantity','100'); trigger('#quantity');
+    assert.equal(f[date].validationMessage,'');
+    set('#windowQty','100'); trigger('#windowQty');
+    assert.notEqual(f['#windowQty'].validationMessage,'');
+    set('#pouchModel','avec_fenetre'); trigger('#pouchModel','change');
+    assert.equal(f['#windowQty'].validationMessage,'');
+  }
+});
+test('same-day rental uses the covering pack and 25% of rental only', () => {
+  for (const [qty, price, deposit] of [[49,'69.00','17.25'],[80,'109.00','27.25'],[97,'109.00','27.25'],[182,'189.00','47.25']]) {
+    const {fields:f,set,trigger}=boot('#location_pro');
+    set('#quantity', String(qty)); trigger('#quantity');
+    set('[data-end-date]','2099-01-01'); trigger('[data-end-date]','change');
+    assert.equal(f['[data-total-value]'].value,price);
+    assert.equal(f['[data-caution-value]'].value,deposit);
+    set('[data-rental-mode]','avec');trigger('[data-rental-mode]','change');
+    assert.equal(f['[data-caution-value]'].value,deposit);
+  }
+  assert.equal(boot('#special').fields['#offerType'].value,'location_particulier');
 });

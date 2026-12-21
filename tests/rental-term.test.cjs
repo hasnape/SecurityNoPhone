@@ -15,9 +15,11 @@ const { OFFER_CONFIG, NOTICE_DAYS, EVENT_DEPOSIT_PERCENT, calculateEventDeposit,
         addCalendarDays, franceTodayISO, earliestRequestDate,
         minimumRentalEndDate, purchaseUnitPrice, replacementUnitPrice } = funcs;
 
-test('30 calendar days from the local Paris date for ALL offers', () => {
+test('Calendar notice depends on quantity from the Paris date', () => {
   assert.equal(NOTICE_DAYS, 30);
-  assert.equal(earliestRequestDate(), addCalendarDays(franceTodayISO(), 30));
+  for (const n of [1,10,49,92,97,99,100]) assert.equal(earliestRequestDate(n),addCalendarDays(franceTodayISO(),5));
+  for (const n of [101,182,605,1000,undefined,NaN]) assert.equal(earliestRequestDate(n),addCalendarDays(franceTodayISO(),30));
+  assert.equal(addCalendarDays('2026-12-29', 5), '2027-01-03');
   assert.equal(addCalendarDays('2026-11-18', 30), '2026-12-18');
   assert.ok(addCalendarDays('2026-11-18', 29) < addCalendarDays('2026-11-18', 30));
 });
@@ -93,7 +95,7 @@ test('all service requests require dates, without automatic booking', () => {
   assert.match(source, /targetInput\.required = dated/);
   assert.match(source, /startInput\.required = usesRentalDates/);
   assert.match(source, /endInput\.required = usesRentalDates/);
-  assert.match(source, /const earliest = earliestRequestDate\(\)/);
+  assert.match(source, /const earliest = earliestRequestDate\(quantity\)/);
   assert.match(source, /start < earliest/);
   assert.match(source, /requested < earliest/);
   assert.match(source, /form\.addEventListener\('submit'/);
@@ -127,7 +129,7 @@ test('custom rentals retain freely selectable quantity and duration and use indi
   assert.match(source, /customRental && quantityInput\) quantityInput\.value = '10'/);
   assert.match(source, /if \(standardPro\) \{/);
   assert.match(source, /custom_rental_dates_order/);
-  assert.match(source, /const caution = offer\.type === 'event'\s*\? calculateEventDeposit\(offer\.price\)\s*:\s*\(professional \|\| customRental \? calculateDeposit\(quantity\) : 0\)/);
+  assert.match(source, /const caution = awaitingDates \? null : eventRate\s*\? calculateEventDeposit\(dayRate \? customReference\.estimate : offer\.price\)\s*:\s*\(professional \|\| customRental \? calculateDeposit\(quantity\) : 0\)/);
   assert.match(source, /function customRentalReference\(quantity, startISO, endISO\)/);
   assert.match(source, /custom_rental_pro_estimate/);
   assert.match(source, /custom_rental_price_pending/);
@@ -142,7 +144,7 @@ test('custom reference uses approved professional tiers and event floors', () =>
   assert.deepEqual(Array.from(CUSTOM_EVENT_FLOOR, x => [x.upTo, x.amount]),
     [[49, 69], [97, 109], [182, 189], [303, 299], [484, 449]]);
   for (const [quantity, amount] of [[10, 69], [49, 69], [50, 109],
-     [92, 109], [93, 119], [98, 189], [182, 189],
+     [92, 109], [93, 109], [97, 109], [98, 189], [182, 189],
      [183, 299], [303, 299], [304, 449], [484, 449]]) {
     assert.equal(customRentalReference(quantity, '2099-01-01', '2099-01-01').estimate,
       amount, quantity + ' pouches one day');

@@ -52,3 +52,7 @@ Besoin → action principale → blocs et états → primitives communes → lan
 Réutiliser les cartes `media-card` dans la grille existante. La primitive `snf-proof-media` conserve intégralement les photos et cadres vidéo (`object-fit: contain`), avec hauteur fluide et espace réservé. Une vidéo démarre sur action du visiteur, avec commandes natives, sans lecture automatique ; une légende descriptive et un lien direct MP4 restent disponibles. Les médias fournis montrent le matériel et sa personnalisation ; leur présence ne suffit pas à qualifier une marque de cliente ni à inventer un témoignage ou un résultat.
 
 Le panneau produit blanc de l’accueil rétablit `--snf-focus` sur l’or foncé, afin que le contour du lecteur vidéo reste visible sur sa surface claire. Le focus clair reste réservé au fond sombre environnant.
+
+## Parcours de devis du 21 décembre 2026
+
+Le bandeau Mini cible la formule événementielle correspondante. Le formulaire regroupe le besoin, le matériel et les dates, puis l’estimation avant les coordonnées. Le choix du modèle et la quantité restent lisibles sur mobile. En mode mixte, le client saisit la quantité avec fenêtre, le reste est calculé. Le préavis et la première date possible doivent suivre le total demandé à chaque modification. Distinguer estimation, caution remboursable et validation manuelle du stock.

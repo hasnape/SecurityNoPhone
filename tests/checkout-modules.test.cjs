@@ -99,12 +99,12 @@ test('private/pro custom rental is accessible, priced indicatively from Pro tier
   assert.match(order, /data-custom-no-min-term-note/);
   assert.match(order, /data-pro-min-term-note/);
   assert.match(calculator, /showElement\(rentalGroup, usesRentalDates\)/);
-  assert.match(calculator, /const caution = offer\.type === 'event'/);
-  assert.match(calculator, /calculateEventDeposit\(offer\.price\)/);
+  assert.match(calculator, /const eventRate = offer\.type === 'event' \|\| dayRate/);
+  assert.match(calculator, /calculateEventDeposit\(dayRate \? customReference\.estimate : offer\.price\)/);
   assert.match(calculator, /const eligibleRental = offer\?\.type === 'event' \|\| usesRentalDates/);
   assert.match(calculator, /label = translate\('custom_rental_price_pending'/);
   assert.match(calculator, /label = translate\('custom_rental_agent_price_pending'/);
-  assert.match(calculator, /label = translate\('custom_rental_pro_estimate'/);
+  assert.match(calculator, /translate\('custom_rental_pro_estimate'/);
   assert.match(calculator, /label = translate\('custom_rental_with_agent_estimate'/);
   assert.match(calculator, /const pricedSubtotal = total !== null/);
   assert.match(order, /data-caution-value/);
