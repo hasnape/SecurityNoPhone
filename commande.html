@@ -7,7 +7,7 @@
   <title data-i18n="seo_commande_title">Demander un devis | SecurityNoPhone</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icon-css@3.5.0/css/flag-icon.min.css">
-  <link rel="stylesheet" href="style.css?v=9471ae4a2caa8d59">
+  <link rel="stylesheet" href="style.css?v=20261221-devis-v1">
   <link rel="canonical" href="https://securitynophone.com/commande.html" />
   <meta data-i18n="seo_commande_description" name="description" content="Le formulaire transmet votre demande. Les disponibilités, le matériel et le prix définitif doivent être confirmés par nos équipes avant réservation. Aucun paiement n’est effectué ici." />
   <meta name="keywords" content="commander pochette anti smartphone, location anti-photo, devis SecurityNoPhone" />
@@ -27,14 +27,14 @@
 
   <div id="navbar-container"></div>
 
-  <main class="container my-5" id="simulateur" style="scroll-margin-top:110px">
-    <div class="border rounded-4 shadow-sm p-4 bg-white mt-5">
-      <h1 class="text-center mb-5" data-i18n="order_title">Demander un devis</h1>
-      <p class="text-muted text-center mb-4" data-i18n="order_intro">Choisissez une formule et une date à au moins 30 jours. Disponibilité, transport et prix définitif confirmés par devis ; aucun paiement ou réservation automatique.</p>
-      <section class="mb-4" aria-labelledby="pack-simulator-title">
-        <h2 class="h4" id="pack-simulator-title" data-i18n="order_simulator_title">Simulateur &amp; packs disponibles</h2>
-        <p class="text-muted" data-i18n="order_simulator_intro">Choisissez un pack : le tarif de base et la caution indicative s'affichent aussitôt. L'option avec agent coûte 100 € par agent et par journée de 7 heures maximum, hors frais éventuels de déplacement et de logement hors de Lyon. Aucune réservation n'est confirmée ici.</p>
-        <p class="small text-muted" data-i18n="event_deposit_banner">Packs événementiels : caution remboursable de 25 % du prix du pack, hors agents et suppléments. Packs Pro et locations personnalisées : barème progressif conservé.</p>
+  <main class="container my-4" id="simulateur" style="scroll-margin-top:110px">
+    <div class="border rounded-4 shadow-sm p-3 p-md-4 bg-white snf-quote">
+      <h1 class="text-center mb-2" data-i18n="order_title">Demander un devis</h1>
+      <p class="text-muted text-center mb-4" data-i18n="order_intro">Obtenez une estimation sans paiement. Nous vérifions les quantités, les modèles et les dates avant toute réservation.</p>
+      <details class="snf-catalog mb-4">
+        <summary class="fw-semibold" data-i18n="order_simulator_title">Comparer les forfaits et les tarifs</summary>
+        <p class="text-muted mt-3" data-i18n="order_simulator_intro">Choisissez un pack : le tarif de base et la caution indicative s'affichent aussitôt. L'option avec agent coûte 100 € par agent et par journée de 7 heures maximum, hors frais éventuels de déplacement et de logement hors de Lyon. Aucune réservation n'est confirmée ici.</p>
+        <p class="small text-muted" data-i18n="event_deposit_banner">Location d’une journée jusqu’à 484 pochettes, y compris sur mesure · caution remboursable de 25 % du prix de location hors agent et suppléments. Packs Pro et autres locations sur mesure · caution par tranches. Aucun dépôt à l’achat.</p>
         <div class="d-flex flex-wrap gap-2 mb-3" aria-label="Packs événementiels">
           <a class="btn btn-sm btn-outline-primary" href="#event_mini" data-i18n="offer_event_mini">Mini — 49 pochettes — 69 €</a>
           <a class="btn btn-sm btn-outline-primary" href="#event_essentiel" data-i18n="offer_event_essentiel">Essentiel — 97 pochettes — 109 €</a>
@@ -65,13 +65,25 @@
             </div>
           </div>
         </div>
-        <p class="small mb-0"><a href="suivi.html" data-i18n="nav_tracking">Suivi de commande</a> · <a href="documents/support/grille-offres-2026.pdf" data-i18n="support_prices_pdf_cta">Télécharger la grille commerciale à jour (PDF)</a> <span class="small text-muted d-block mt-2" data-i18n="pdf_deposit_update_notice">Grille PDF actualisée : caution événementielle à 25 % du prix du pack, caution progressive Pro et sur mesure, modalités de restitution.</span></p>
-      </section><div class="row gy-5">
+        <p class="small mb-0"><a href="suivi.html" data-i18n="nav_tracking">Suivi de commande</a> · <a href="documents/support/grille-offres-2026.pdf?v=20261221-devis-v1" data-i18n="support_prices_pdf_cta">Télécharger la grille commerciale à jour (PDF)</a> <span class="small text-muted d-block mt-2" data-i18n="pdf_deposit_update_notice">Grille à jour avec délais par quantité, tarifs, cautions et conditions de retour.</span></p>
+      </details><div class="row gy-4">
         <div class="col-lg-7">
           <form action="https://formspree.io/f/xqaqogdv" method="POST" id="orderForm" data-order-form
             data-locale="fr-FR" data-currency="EUR"
             data-custom-message="Sur devis : nous vous contactons après étude de la demande.">
             <input type="text" name="_gotcha" style="display:none">
+            <input type="hidden" name="preavis_jours">
+            <h2 class="snf-step h4" data-i18n="step_need">1. Votre besoin</h2>
+            <div class="mb-3">
+              <label for="purpose" class="form-label" data-i18n="purpose_label">Quel usage prévoyez-vous ?</label>
+              <select id="purpose" name="usage" class="form-select">
+                <option value="autre" data-i18n="purpose_other">Autre ou à préciser</option>
+                <option value="prive" data-i18n="purpose_private">Mariage ou soirée privée</option>
+                <option value="concert" data-i18n="purpose_stage">Concert ou showcase</option>
+                <option value="entreprise" data-i18n="purpose_site">Entreprise ou visite de site</option>
+                <option value="education" data-i18n="purpose_school">Examen ou enseignement</option>
+              </select>
+            </div>
 
             <div class="mb-3">
               <label class="form-label" for="offerType" data-i18n="label_offer_type">Type d’offre :</label>
@@ -93,6 +105,17 @@
               </select>
             </div>
 
+            <h2 class="snf-step h4" data-i18n="step_gear">2. Matériel et dates</h2>
+            <div class="mb-3">
+              <label for="pouchModel" class="form-label" data-i18n="model_label">Quel modèle souhaitez-vous ?</label>
+              <select id="pouchModel" name="modele" class="form-select">
+                <option value="conseil" data-i18n="model_advice">J’ai besoin d’un conseil</option>
+                <option value="avec_fenetre" data-i18n="model_window">Avec fenêtre · écran accessible</option>
+                <option value="sans_fenetre" data-i18n="model_closed">Sans fenêtre · écran inaccessible</option>
+                <option value="mixte" data-i18n="model_mixed">Les deux modèles</option>
+              </select>
+            </div>
+            <p class="small text-muted" data-i18n="pouch_guide">Avec fenêtre, l’écran reste accessible et l’image de la caméra avant est floutée. Sans fenêtre, l’écran est inaccessible tant que la pochette reste fermée.</p>
             <div class="mb-3 d-none" data-rental-mode-group>
               <label for="rentalMode" class="form-label" data-i18n="rental_mode_label">Mode de location :</label>
               <select class="form-select" id="rentalMode" name="mode_location" data-rental-mode>
@@ -111,29 +134,47 @@
               <div class="text-danger mt-1" id="quantityError" role="status" style="display:none"></div>
             </div>
 
-            <p class="small text-muted" data-i18n="order_fixed_quantity_note">Les neuf packs standards ont une quantité et des conditions définies. En location personnalisée, vous choisissez votre quantité dès 10 pochettes et vos dates sans durée minimale ; tarif sur devis.</p>
-            <p class="small text-muted d-none" data-custom-quantity-hint data-i18n="custom_rental_quantity_help">Location personnalisée dès 10 pochettes, sans durée minimale. Estimation selon les paliers Pro et les packs événementiels, puis devis final. Caution progressive dégressive remboursable, affichée séparément.</p>
-            <div class="alert alert-light border small d-none" data-custom-pricing-notice data-i18n="custom_rental_pricing_policy">Références Pro : jusqu'à 92 pochettes 69 € / 30 jours ; 93–182 : 119 € ; 183–363 : 229 € ; 364–605 : 349 €. Chaque tranche de 30 jours commencée est comptée. Pour éviter de concurrencer les offres événementielles, l'estimation ne descend pas sous le tarif du pack événementiel correspondant (jusqu'à 484 pochettes). Au-delà de 484 pochettes, prix sur devis. Estimation non contractuelle.</div>
-            <p class="alert alert-light border" data-i18n="booking_30_days_notice">Anticipation obligatoire : demande au moins 30 jours calendaires avant la date d'événement, le début de mise à disposition ou la livraison souhaitée d'un achat. Selon disponibilité ; aucune réservation automatique.</p>
+            <div class="row g-2 mb-3 d-none" data-mixed>
+              <div class="col-sm-6">
+                <label for="windowQty" class="form-label" data-i18n="mixed_window">Avec fenêtre</label>
+                <input type="number" id="windowQty" name="avec_fenetre" min="1" step="1" class="form-control" aria-describedby="splitError" disabled>
+              </div>
+              <div class="col-sm-6">
+                <label for="opaqueQty" class="form-label" data-i18n="mixed_closed">Sans fenêtre (calculé)</label>
+                <input type="number" id="opaqueQty" name="sans_fenetre" class="form-control" readonly disabled>
+              </div>
+              <div class="text-danger" id="splitError" role="status"></div>
+            </div>
+            <div class="form-check mb-3">
+              <input class="form-check-input" type="checkbox" name="marquage" id="branding" value="oui">
+              <label class="form-check-label" for="branding" data-i18n="branding_label">Je souhaite un marquage personnalisé sur devis</label>
+            </div>
+            <p class="small text-muted" data-i18n="order_fixed_quantity_note">Les forfaits ont une quantité fixe. Pour la modifier, choisissez une location personnalisée dès 10 pochettes.</p>
+            <p class="small text-muted d-none" data-custom-quantity-hint data-i18n="custom_rental_quantity_help">Quantité libre dès 10 pochettes. Choisissez vos dates pour voir le tarif et la caution.</p>
+            <details class="snf-catalog mb-3 d-none" data-custom-pricing-notice><summary data-i18n="tariff_details">Comment est calculé le prix ?</summary><p class="mt-2 mb-0 small" data-i18n="custom_rental_pricing_policy">Pour une journée, le simulateur applique le tarif du plus petit pack couvrant la quantité demandée. Pour plusieurs jours, il retient le plus élevé entre ce tarif et le cumul des périodes de 30 jours commencées (69 € pour 10 à 92 pochettes, 119 € pour 93 à 182, 229 € pour 183 à 363 et 349 € pour 364 à 605). Au-delà de 484 pochettes, prix sur devis uniquement.</p></details>
+            <div class="snf-notice mb-3">
+              <p class="small mb-0" data-i18n="notice_short">Jusqu’à 100 pochettes incluses, comptez 5 jours calendaires minimum selon disponibilité. Au-delà de 100, prévoyez au moins 30 jours calendaires.</p>
+              <p id="leadTime" class="fw-semibold mb-0" data-lead-time aria-live="polite"></p>
+            </div>
             <div class="mb-3 d-none" data-event-purchase-date>
               <label for="requestedDate" class="form-label" data-i18n="booking_requested_date_label">Date de l'événement ou de livraison souhaitée :</label>
-              <input type="date" id="requestedDate" name="date_souhaitee" class="form-control" data-requested-date aria-describedby="requestedDateError"/>
-              <p class="small text-muted mt-1" data-i18n="booking_target_date_help">Au moins 30 jours calendaires avant la date souhaitée, y compris en cas d'achat ; délai de transport à confirmer au devis.</p>
+              <input type="date" id="requestedDate" name="date_souhaitee" class="form-control" data-requested-date aria-describedby="leadTime requestedDateError"/>
+              <p class="small text-muted mt-1" data-i18n="booking_target_date_help">Ce délai précède l’événement, le début de la location ou la livraison souhaitée pour un achat. Le devis confirme la disponibilité et le transport.</p>
               <div id="requestedDateError" role="status" class="text-danger mt-1" data-requested-date-error style="display:none"></div>
             </div>
             <div class="mb-3 d-none" data-rental-fields>
               <div class="row g-3">
                 <div class="col-md-6">
                   <label for="startDate" class="form-label" data-i18n="label_start_date">Date de début :</label>
-                  <input type="date" name="date_debut" id="startDate" aria-describedby="dateError" class="form-control" data-start-date />
+                  <input type="date" name="date_debut" id="startDate" aria-describedby="leadTime dateError" class="form-control" data-start-date />
                 </div>
                 <div class="col-md-6">
                   <label for="endDate" class="form-label" data-i18n="label_end_date">Date de fin :</label>
-                  <input type="date" name="date_fin" id="endDate" aria-describedby="dateError" class="form-control" data-end-date />
+                  <input type="date" name="date_fin" id="endDate" aria-describedby="leadTime dateError" class="form-control" data-end-date />
                 </div>
               </div>
               <p class="small text-muted mt-2 mb-1 d-none" data-pro-min-term-note data-i18n="rental_min_term_info">Packs professionnels standards uniquement : trois mois calendaires minimum. La date de fin tient compte du retour des pochettes.</p>
-              <p class="small text-muted mt-2 mb-1 d-none" data-custom-no-min-term-note data-i18n="custom_rental_duration_help">Location personnalisée : aucune durée minimale imposée. Indiquez la date de début et la date de fin souhaitées (elles peuvent être identiques pour une seule journée). Demande à effectuer au moins 30 jours calendaires avant le début ; conditions confirmées au devis.</p>
+              <p class="small text-muted mt-2 mb-1 d-none" data-custom-no-min-term-note data-i18n="custom_rental_duration_help">Pour une journée, sélectionnez la même date de début et de fin. Durée libre.</p>
               <div id="dateError" role="status" class="text-danger mt-2" style="display:none"
                 data-msg-missing="Merci d’indiquer les dates de début et de fin de la location."
                 data-msg-range="La date de fin doit être postérieure ou égale à la date de début."
@@ -178,6 +219,11 @@
               </div>
             </div>
 
+            <h2 class="snf-step h4" data-i18n="step_quote">3. Estimation et coordonnées</h2>
+            <p class="small fw-semibold" data-pack-match hidden></p>
+            <div class="price-box text-center fw-bold fs-5 my-3" data-total-display aria-live="polite"></div>
+            <p class="small text-muted text-center" data-simulation-hint aria-live="polite" data-i18n="order_simulation_pick">Sélectionnez un pack pour afficher une estimation indicative.</p>
+            <p class="small text-muted text-center" data-i18n="caution_note">La caution et les frais éventuels sont précisés dans le devis ; aucune somme n'est débitée ici.</p>
             <div class="alert alert-info d-none" data-summary data-days-label="Forfait" data-total-label="Total estimé"
               data-day-singular="jour" data-day-plural="jours" aria-live="polite">
               <p class="mb-1"><strong><span data-summary-days-label data-i18n="agent_summary_days">Journées d'intervention</span> : <span data-summary-days-count>—</span></strong></p>
@@ -192,12 +238,12 @@
             </div>
 
             <div class="mb-3 d-none" data-caution-block>
-              <label class="form-label" data-i18n="label_caution">Caution (obligatoire)</label>
-              <input type="text" class="form-control" data-caution-display readonly value="0,00 €" />
-              <small class="text-muted" data-i18n="caution_help" data-caution-help>Packs événementiels : caution 25 % du prix du pack. Packs Pro et locations personnalisées : caution progressive par tranches. Remboursement après inventaire, moins retenues justifiées.</small>
+              <label class="form-label" for="depositAmount" data-i18n="label_caution">Caution (obligatoire)</label>
+              <input type="text" class="form-control" id="depositAmount" data-caution-display readonly value="0,00 €" />
+              <small class="text-muted" data-i18n="caution_help" data-caution-help>Location d’une journée jusqu’à 484 pochettes, y compris sur mesure · caution remboursable de 25 % du prix de location hors agent et suppléments. Packs Pro et autres locations sur mesure · caution par tranches. Aucun dépôt à l’achat.</small>
               <details class="mt-2 small" data-deposit-tiers>
-                <summary class="fw-semibold" data-i18n="deposit_tiers_summary">Consulter le barème Pro et locations personnalisées</summary>
-                <p class="text-muted mt-2 mb-2" data-i18n="deposit_tiers_explainer">Calcul progressif : les 49 premières pochettes restent à 1,50 € ; les suivantes bénéficient du tarif de leur tranche. La caution totale ne diminue jamais lorsqu'on ajoute des pochettes.</p>
+                <summary class="fw-semibold" data-i18n="deposit_tiers_summary">Voir le calcul de la caution par tranches</summary>
+                <p class="text-muted mt-2 mb-2" data-i18n="deposit_tiers_explainer">Chaque taux concerne uniquement les pochettes de la tranche indiquée. La caution est remboursable après inventaire, sous réserve de retenues justifiées.</p>
                 <table class="table table-sm table-bordered align-middle mb-2">
                   <thead><tr><th scope="col" data-i18n="deposit_tier_column">Pochettes concernées</th><th scope="col" data-i18n="deposit_tier_rate_column">Caution par pochette</th></tr></thead>
                   <tbody>
@@ -207,7 +253,7 @@
                     <tr><td data-i18n="deposit_tier_4">À partir de la 300e</td><td data-i18n="deposit_tier_rate_4">1,10 €</td></tr>
                   </tbody>
                 </table>
-                <p class="text-muted mb-0" data-i18n="deposit_tiers_example">Exemple pour 182 pochettes en pack Pro ou location personnalisée : 247,25 €. En pack événementiel Confort : 47,25 € (25 % de 189 €).</p>
+                <p class="text-muted mb-0" data-i18n="deposit_tiers_example">Exemple pour 182 pochettes en pack Pro · 247,25 € de caution. Pour une journée en pack Confort · 47,25 €.</p>
               </details>
               <p class="border-top pt-2 mt-3 mb-1 d-none" data-payable-estimate-group aria-live="polite">
                 <span data-i18n="estimated_outlay_label">Montant indicatif à prévoir avant restitution (location + caution remboursable)</span> :
@@ -225,18 +271,16 @@
               <input type="email" name="email" id="email" autocomplete="email" class="form-control" required />
             </div>
             <div class="mb-3">
-              <label for="adresse" class="form-label" data-i18n="label_address">Adresse de facturation :</label>
-              <textarea name="adresse" id="adresse" autocomplete="street-address" class="form-control" rows="3" required></textarea>
+              <label for="adresse" class="form-label" data-i18n="label_address">Ville et code postal de l’événement ou de la livraison</label>
+              <input type="text" name="adresse" id="adresse" autocomplete="off" maxlength="160" class="form-control" required>
             </div>
-            <div class="mb-3" id="special">
-              <label for="infos" class="form-label">Informations complémentaires (optionnel)</label>
+            <div class="mb-3" id="project-notes">
+              <label for="infos" class="form-label" data-i18n="info_label">Précisions utiles (facultatif)</label>
               <textarea name="infos" id="infos" class="form-control" rows="4"
-                placeholder="Précisez le format, les lieux, les attentes protocole..."></textarea>
+                data-i18n-placeholder="info_hint" placeholder="Livraison, horaires, logo, besoins particuliers…"></textarea>
             </div>
 
-            <div class="price-box text-center fw-bold fs-5 my-3" data-total-display aria-live="polite"></div>
-            <p class="small text-muted text-center" data-simulation-hint aria-live="polite" data-i18n="order_simulation_pick">Sélectionnez un pack pour afficher une estimation indicative.</p>
-            <p class="small text-muted text-center" data-i18n="caution_note">La caution et les frais éventuels sont précisés dans le devis ; aucune somme n'est débitée ici.</p>
+
 
             <input type="hidden" name="prix_base_pack" data-pack-base-value value="">
             <input type="hidden" name="methode_estimation" data-pricing-method-value value="">
@@ -260,22 +304,29 @@
           </form>
         </div>
         <div class="col-lg-5">
-            <div class="bg-light rounded-4 shadow-sm p-4 h-100">
+            <aside class="snf-aside">
+            <div class="snf-summary mb-4">
+              <h2 class="h4" data-i18n="quote_next">Après votre demande</h2>
+              <ol class="ps-3 mb-3"><li class="mb-2" data-i18n="quote_step_request">Indiquez le lieu, les dates et les modèles souhaités.</li><li class="mb-2" data-i18n="quote_step_confirm">Nous vérifions le stock et le transport avant de confirmer votre devis.</li><li class="mb-2" data-i18n="quote_step_delivery">Après accord, vous recevez les pochettes, les aimants et les consignes prévus au devis.</li></ol>
+              <p class="small mb-2" data-i18n="model_note">La disponibilité est vérifiée séparément pour chaque modèle. Le délai dépend du nombre total de pochettes.</p><p class="small mb-0" data-i18n="quote_delivery">Envoi et retour standard Mondial Relay selon compatibilité du colis. Nous chiffrons les suppléments éventuels au devis.</p>
+            </div>
+            <details class="snf-catalog"><summary class="fw-semibold" data-i18n="quote_summary">Vérifier mon estimation</summary>
+            <div class="pt-3">
             <h2 class="h5 text-center mb-3" data-i18n="order_info_title">Nos formules SecurityNoPhone</h2>
-            <p class="small" data-i18n="booking_30_days_notice">Anticipation obligatoire : demande au moins 30 jours calendaires avant la date d'événement, le début de mise à disposition ou la livraison souhaitée d'un achat. Selon disponibilité ; aucune réservation automatique.</p>
+            <p class="small" data-i18n="booking_notice">Jusqu’à 100 pochettes incluses, comptez 5 jours calendaires minimum selon disponibilité. Au-delà de 100, prévoyez au moins 30 jours calendaires. Ce délai précède l’événement, le début de la location ou la livraison souhaitée pour un achat. Le devis confirme la disponibilité et le transport.</p>
             <h3 class="h6" data-i18n="event_offers_heading">Événements — une journée d'utilisation</h3>
             <p class="small" data-i18n="event_offers_summary">Mini 49 / 69 € · Essentiel 97 / 109 € · Confort 182 / 189 € · Grand 303 / 299 € · Prestige 484 / 449 €. Sans personnel.</p>
             <h3 class="h6" data-i18n="pro_offers_heading">Professionnels — minimum 3 mois</h3>
             <p class="small" data-i18n="pro_offers_summary">Éducation 92 / 69 €/mois · Starter 182 / 119 €/mois · Business 363 / 229 €/mois · Entreprise 605 / 349 €/mois.</p>
             <p class="small text-muted" data-i18n="agent_public_price_notice">Accompagnement avec agent : 100 € TTC par agent pour une journée de 7 heures maximum, en supplément du pack. En dehors de Lyon, frais de déplacement et, si nécessaire, d’hébergement en supplément, sur devis.</p>
             <h3 class="h6" data-i18n="custom_rental_side_title">Location personnalisée — quantité libre</h3>
-            <p class="small" data-i18n="custom_rental_side_desc">Particuliers et professionnels : dès 10 pochettes, durée libre, avec ou sans agent. Estimation des locations selon les références Pro et les forfaits événementiels. Caution dégressive remboursable, distincte du tarif.</p>
-            <p class="small text-muted" data-i18n="custom_rental_public_price_logic">Référence pour la location personnalisée : 69 € / 30 j jusqu'à 92 pochettes, 119 € jusqu'à 182, 229 € jusqu'à 363, 349 € jusqu'à 605. Les tarifs événementiels fixent un plancher sur les volumes comparables. Prix non contractuel, à confirmer par devis.</p>
+            <p class="small" data-i18n="custom_rental_side_desc">Dès 10 pochettes, pour une journée ou plus. Agent en option. Les dates, le prix et les modèles sont confirmés au devis.</p>
+            <p class="small text-muted" data-i18n="custom_rental_public_price_logic">Pour une journée, vous bénéficiez du tarif du plus petit pack adapté à la quantité demandée, jusqu’à 484 pochettes. Au-delà, prix sur devis.</p>
             <h3 class="h6" data-i18n="purchase_offers_heading">Achat définitif — minimum 50</h3>
             <p class="small" data-i18n="purchase_offers_summary">50–99 : 5,90 €/u · 100–299 : 5,50 €/u · 300 et plus : 4,90 €/u. Personnalisation spécifique sur devis.</p>
             <p class="small" data-i18n="offer_delivery_included">Mondial Relay aller-retour standard inclus pour les mises à disposition : retrait en Locker/Point Relais, retour prépayé, sous réserve de compatibilité poids/volume ; expéditions exceptionnelles chiffrées avant accord. Pour la vente, livraison standard incluse selon le colis confirmé au devis.</p>
     <p class="small text-muted" data-i18n="mondial_pickup_deadline">Après arrivée du colis en France, vous disposez normalement de cinq jours calendaires pour le récupérer en Locker ou Point Relais. Vérifiez l'avis de mise à disposition.</p>
-            <p class="small" data-i18n="offer_replacement_terms">Packs événementiels : caution remboursable de 25 % du prix du pack, hors agents et suppléments. Packs Pro et locations personnalisées : caution progressive par tranches (de 1,50 € à 1,10 € par pochette). Restitution après inventaire, moins retenues justifiées. Pochettes perdues ou endommagées imputables au client : remplacement au tarif du lot (5,90 €, 5,50 € ou 4,90 €), sans facturation de l'usure normale ni double facturation.</p>
+            <p class="small" data-i18n="offer_replacement_terms">Après inventaire, la caution est restituée déduction faite des retenues justifiées. En cas de perte ou dommage imputable au client, remplacement au prix de vente unitaire du lot (5,90 €, 5,50 € ou 4,90 €). Usure normale exclue et aucune double facturation.</p>
             <p class="small" data-i18n="offer_quote_only">Formulaire de demande, sans paiement ni réservation immédiate. Disponibilité, prix total et logistique confirmés par devis.</p>
             <div class="border rounded-3 p-3 bg-white mb-3">
               <h3 class="h6 text-uppercase text-muted" data-i18n="order_fees_title">Frais et conditions agents</h3>
@@ -294,8 +345,8 @@
               <h3 class="h6 text-uppercase text-muted" data-i18n="order_rc_pro_title">RC Pro</h3>
               <p class="small mb-0" data-i18n="order_rc_pro_desc">Assurance Responsabilité Civile Professionnelle. Attestation disponible sur demande.</p>
             </div>
-            <p class="small text-muted mt-3 mb-0" data-i18n="order_info_footer">Les dates doivent être prévues au moins 30 jours à l'avance. Indiquez le lieu, la personnalisation souhaitée et vos besoins de livraison.</p>
-          </div>
+            <p class="small text-muted mt-3 mb-0" data-i18n="order_info_footer">Précisez vos besoins de personnalisation et de livraison. Toute demande reste soumise à confirmation.</p>
+          </div></details></aside>
         </div>
       </div>
     </div>
@@ -307,10 +358,10 @@
   <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
   <script>AOS.init();</script>
 
-  <script src="js/translations.js?v=20261120-event25-v6"></script>
+  <script src="js/translations.js?v=20261221-devis-v1"></script>
 
-  <script src="js/main.js?v=20261118-final-v2"></script>
-  <script src="js/order-form.js?v=20261120-event25-v5"></script>
+  <script src="js/main.js?v=20261221-devis-v1"></script>
+  <script src="js/order-form.js?v=20261221-devis-v1"></script>
 </body>
 
 </html>

@@ -21,9 +21,9 @@ class Downloads(HTMLParser):
         attrs = dict(attrs)
         if tag == 'a' and attrs.get('href', '').startswith(PREFIX):
             if 'download' in attrs:
-                self.downloads.append(attrs['href'])
+                self.downloads.append(attrs['href'].split('?')[0])
             if attrs.get('target') == '_blank' and 'noopener' in attrs.get('rel', ''):
-                self.open_links.append(attrs['href'])
+                self.open_links.append(attrs['href'].split('?')[0])
 
 
 class SupportDocuments(unittest.TestCase):

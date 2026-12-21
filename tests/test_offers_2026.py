@@ -1,4 +1,4 @@
-"""Public SecurityNoPhone offer and 30-day booking regression checks."""
+"""Public SecurityNoPhone offer and quantity-dependent booking regression checks."""
 from datetime import date
 from pathlib import Path
 import json
@@ -33,7 +33,7 @@ class SecurityNoPhoneOffers2026(unittest.TestCase):
                                      + rf"[\s\S]*?<td>{qty}</td>[\s\S]*?{price} €")
                 for value in ("5,90 €", "5,50 €", "4,90 €"):
                     self.assertIn(value, body)
-                for rule in ("booking_30_days_notice", "offer_delivery_included",
+                for rule in ("booking_notice", "offer_delivery_included",
                              "offer_replacement_terms", "pro_includes_details"):
                     self.assertIn(f'data-i18n="{rule}"', body)
 
@@ -52,7 +52,7 @@ class SecurityNoPhoneOffers2026(unittest.TestCase):
         self.assertIn("const NOTICE_DAYS = 30;", script)
         self.assertIn("const DEPOSIT_TIERS = Object.freeze(", script)
         self.assertIn("function calculateDeposit(quantity)", script)
-        self.assertIn("function earliestRequestDate()", script)
+        self.assertIn("function earliestRequestDate(quantity)", script)
         self.assertIn("function minimumRentalEndDate(startValue)", script)
         self.assertIn("function purchaseUnitPrice(quantity)", script)
         self.assertIn("targetInput.required = dated", script)
@@ -63,7 +63,7 @@ class SecurityNoPhoneOffers2026(unittest.TestCase):
 
     def test_four_languages_have_all_public_tariff_keys(self):
         keys = [
-            "booking_30_days_notice", "event_includes_details", "pro_includes_details",
+            "booking_notice", "event_includes_details", "pro_includes_details",
             "purchase_includes_details", "offer_delivery_included", "offer_replacement_terms",
             "booking_too_soon", "booking_date_required", "booking_event_estimate",
             "booking_pro_estimate", "booking_purchase_estimate",
@@ -142,10 +142,11 @@ class SecurityNoPhoneOffers2026(unittest.TestCase):
         for name in names:
             with self.subTest(name=name):
                 html = (ROOT / (name + ".html")).read_text(encoding="utf-8")
-                version = ("20261126-seo-v1" if name in {"index", "solutions", "ressources", "support"}
-                           else "20261120-event25-v6")
+                version = "20261221-devis-v1"
+                self.assertIn(f"js/main.js?v={version}", html)
+                self.assertIn(f"style.css?v={version}", html)
                 self.assertIn(f"js/translations.js?v={version}", html)
-        self.assertIn("js/order-form.js?v=20261120-event25-v5", PAGES["commande.html"])
+        self.assertIn("js/order-form.js?v=20261221-devis-v1", PAGES["commande.html"])
 
     def test_retired_three_day_and_old_price_offers_not_in_current_pages(self):
         for name in ("index.html", "solutions.html", "support.html", "cgv.html", "commande.html"):
@@ -178,6 +179,18 @@ class SecurityNoPhoneOffers2026(unittest.TestCase):
         self.assertIn('data-i18n="footer_pdf_archive_notice"', PAGES["includes/footer.html"])
         self.assertIn("illustratifs", PAGES["blog.html"])
         self.assertIn('data-i18n="legal_offers_2026_notice"', PAGES["cgv.html"])
+
+    def test_reservation_model_and_lead_time(self):
+        for language in ("fr", "en", "de", "ar"):
+            text = TRANSLATIONS[language]
+            for token in ("5", "100", "30"):
+                self.assertIn(token, text["booking_notice"])
+            self.assertIn("{days}", text["booking_too_soon"])
+            self.assertIn("{date}", text["earliest_date"])
+        for field in ("modele", "avec_fenetre", "sans_fenetre", "usage", "preavis_jours"):
+            self.assertIn(f'name="{field}"', PAGES["commande.html"])
+        self.assertIn('href="commande.html#event_mini"', (ROOT / 'includes/navbar.html').read_text())
+        self.assertNotIn('href="commande.html#special"', PAGES["index.html"] + PAGES["solutions.html"])
 
     def test_sitemap_modified_dates(self):
         namespace = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}

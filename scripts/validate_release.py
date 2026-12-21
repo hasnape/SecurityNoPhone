@@ -127,7 +127,7 @@ for value in ['event_mini', 'event_essentiel', 'event_confort', 'event_grand',
     if f'value="{value}"' not in order:
         errors.append('Offer missing: ' + value)
 
-for name in ['offre', 'quantite', 'date_debut', 'date_fin', 'date_souhaitee', 'nom', 'email', 'adresse', '_gotcha', 'montant_total_estime', 'caution_total', 'tarif_remplacement_unitaire']:
+for name in ['offre', 'quantite', 'modele', 'avec_fenetre', 'sans_fenetre', 'preavis_jours', 'date_debut', 'date_fin', 'date_souhaitee', 'nom', 'email', 'adresse', '_gotcha', 'montant_total_estime', 'caution_total', 'tarif_remplacement_unitaire']:
     if f'name="{name}"' not in order:
         errors.append('Form field removed: ' + name)
 logo = hashlib.sha256((ROOT / 'images/IMG_20250421_182622-removebg-preview.png').read_bytes()).hexdigest()
@@ -141,6 +141,8 @@ rates = {
     'pro_education': r"pro_education:\s*\{\s*type:\s*'professional',\s*quantity:\s*92,\s*monthlyPrice:\s*69,\s*minMonths:\s*3\s*\}",
     'pro_entreprise': r"pro_entreprise:\s*\{\s*type:\s*'professional',\s*quantity:\s*605,\s*monthlyPrice:\s*349,\s*minMonths:\s*3\s*\}",
     'purchase_minimum': r"achat:\s*\{\s*type:\s*'purchase',\s*minQuantity:\s*50\s*\}",
+    'short_notice': r'const SHORT_NOTICE_DAYS = 5;',
+    'quantity_limit': r'const SHORT_NOTICE_LIMIT = 100;',
     'notice_days': r'const NOTICE_DAYS = 30;',
     'progressive_deposit_tiers': r'const DEPOSIT_TIERS = Object\.freeze',
     'progressive_deposit_calculation': r'function calculateDeposit\(quantity\)',
@@ -149,7 +151,7 @@ rates = {
     'deposit_next_200': r'upTo: 299, cents: 125',
     'deposit_300_plus': r'upTo: Infinity, cents: 110',
     'purchase_tiers': r'function purchaseUnitPrice\(quantity\)',
-    'dates_start': r'function earliestRequestDate\(\)',
+    'dates_start': r'function earliestRequestDate\(quantity\)',
     'dates_duration': r'function minimumRentalEndDate\(startValue\)',
     'target_date_required': r'targetInput\.required = dated',
     'rental_dates_required': r'endInput\.required = usesRentalDates',

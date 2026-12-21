@@ -18,9 +18,16 @@
     achat: { type: 'purchase', minQuantity: 50 },
     special_event: { type: 'custom' }
   });
+  // Calendar days in Paris. This is a notice period, not a stock promise.
   const NOTICE_DAYS = 30;
-  // Pro and custom rentals retain marginal progressive deposits.
-  // Fixed event packs use 25% of the base rental price, excluding staff and extras.
+  const SHORT_NOTICE_DAYS = 5;
+  const SHORT_NOTICE_LIMIT = 100;
+  function noticeDays(quantity) {
+    return Number.isSafeInteger(quantity) && quantity > 0 && quantity <= SHORT_NOTICE_LIMIT
+      ? SHORT_NOTICE_DAYS : NOTICE_DAYS;
+  }
+  // Longer custom rentals and fixed Pro packages use progressive deposits.
+  // Event packs and equivalent one-day requests use 25% of the base rental price, excluding staff and extras.
   const EVENT_DEPOSIT_PERCENT = 25;
   function calculateEventDeposit(price) {
     if (!Number.isFinite(price) || price < 0) return null;
@@ -88,7 +95,8 @@
     const periods = Math.ceil(days / CUSTOM_BILLING_DAYS);
     reference.days = days;
     reference.periods = periods;
-    reference.estimate = event ? Math.max(event.amount, pro.monthly * periods) : null;
+    // A single event day uses the same pack and deposit regardless of the entry point.
+    if (event) reference.estimate = days === 1 ? event.amount : Math.max(event.amount, pro.monthly * periods);
     return reference;
   }
 
@@ -130,8 +138,8 @@
     return fields.year + '-' + fields.month + '-' + fields.day;
   }
 
-  function earliestRequestDate() {
-    return addCalendarDays(franceTodayISO(), NOTICE_DAYS);
+  function earliestRequestDate(quantity) {
+    return addCalendarDays(franceTodayISO(), noticeDays(quantity));
   }
 
   // Three full calendar months, with the return date counted in the rental.
@@ -181,7 +189,16 @@
 
   function initOrderForm(form) {
     const offerSelect = form.querySelector('#offerType');
+    const model = form.querySelector('#pouchModel');
+    const mixedGroup = form.querySelector('[data-mixed]');
+    const windowQty = form.querySelector('#windowQty');
+    const opaqueQty = form.querySelector('#opaqueQty');
+    const splitError = form.querySelector('#splitError');
+    const leadTime = form.querySelector('[data-lead-time]');
+    const noticeHidden = form.querySelector('[name="preavis_jours"]');
+    const recommendedPack = form.querySelector('[data-pack-match]');
     const quantityInput = form.querySelector('#quantity');
+    const fixedQuantityHint = form.querySelector('[data-i18n="order_fixed_quantity_note"]');
     const customQuantityHint = form.querySelector('[data-custom-quantity-hint]');
     const customPricingNotice = form.querySelector('[data-custom-pricing-notice]');
     const standardProMinTermNote = form.querySelector('[data-pro-min-term-note]');
@@ -239,33 +256,51 @@
       return formatCurrency(document.documentElement.lang || 'fr-FR', value, currency);
     }
 
-    function validateDates(offer) {
-      const earliest = earliestRequestDate();
+    function validateModel(quantity) {
+      const mixed = model?.value === 'mixte';
+      showElement(mixedGroup, mixed);
+      if (!windowQty || !opaqueQty) return true;
+      windowQty.required = mixed;
+      windowQty.max = String(Math.max(1, quantity - 1));
+      const count = Number(windowQty.value);
+      const ok = !mixed || (Number.isSafeInteger(count) && count > 0 && count < quantity);
+      opaqueQty.value = mixed && ok ? String(quantity - count) : '';
+      showError(windowQty, splitError, ok || !windowQty.value ? '' :
+        translate('split_invalid', 'Prévoyez au moins une pochette de chaque modèle.'));
+      return ok;
+    }
+
+    function validateDates(offer, quantity) {
+      const days = noticeDays(quantity);
+      const earliest = earliestRequestDate(quantity);
+      const date = new Intl.DateTimeFormat(document.documentElement.lang || 'fr', {
+        dateStyle: 'long', timeZone: 'UTC', calendar: 'gregory'
+      }).format(new Date(earliest + 'T00:00:00Z'));
+      const describe = key => translate(key, '{days} jours · {date}')
+        .replace('{days}', String(days)).replace('{date}', date);
+      if (leadTime) leadTime.textContent = quantity ? describe('earliest_date') : '';
+      if (noticeHidden) noticeHidden.value = quantity ? String(days) : '';
       if (targetInput) targetInput.min = earliest;
       if (startInput) startInput.min = earliest;
       const standardPro = offer.type === 'professional';
       const customRental = offer.type === 'custom_event' || offer.type === 'custom_professional';
-      if (endInput) endInput.min = startInput?.value
+      if (endInput) endInput.min = startInput?.value && startInput.value >= earliest
         ? (standardPro ? (minimumRentalEndDate(startInput.value) || earliest) : startInput.value)
         : earliest;
       showError(targetInput, targetError, '');
       showError(endInput, dateError, '');
-      if (startInput) startInput.setCustomValidity('');
+      showError(startInput, null, '');
 
       if (standardPro || customRental) {
         const start = startInput?.value || '';
         const end = endInput?.value || '';
-        if (!start || !end) {
-          showError(endInput, dateError, translate('order_dates_missing',
-            'Indiquez les dates de début et de fin.'));
-          return false;
-        }
+        if (!start) return false;
         if (!addCalendarDays(start, 0) || start < earliest) {
-          const message = translate('booking_too_soon',
-            'Date trop proche : prévoir au moins 30 jours calendaires.');
+          const message = describe('booking_too_soon');
           showError(startInput, dateError, message);
           return false;
         }
+        if (!end) return false;
         if (!addCalendarDays(end, 0) || end < start) {
           showError(endInput, dateError, customRental
             ? translate('custom_rental_dates_order', 'La fin doit être le jour du début ou après.')
@@ -284,14 +319,14 @@
       }
 
       const requested = targetInput?.value || '';
-      if (!requested || !addCalendarDays(requested, 0)) {
+      if (!requested) return false;
+      if (!addCalendarDays(requested, 0)) {
         showError(targetInput, targetError, translate('booking_date_required',
           'Indiquez votre date d’événement ou de livraison souhaitée.'));
         return false;
       }
       if (requested < earliest) {
-        showError(targetInput, targetError, translate('booking_too_soon',
-          'Date trop proche : prévoir au moins 30 jours calendaires.'));
+        showError(targetInput, targetError, describe('booking_too_soon'));
         return false;
       }
       return true;
@@ -299,7 +334,7 @@
 
     function validateQuantity(offer, quantity) {
       let message = '';
-      if (!Number.isInteger(quantity) || quantity < 1) {
+      if (!Number.isSafeInteger(quantity) || quantity < 1) {
         message = translate('order_quantity_invalid', 'Indiquez un nombre entier de pochettes.');
       } else if (offer.quantity && quantity !== offer.quantity) {
         message = translate('booking_package_fixed', 'Ce forfait comporte une quantité fixe.');
@@ -324,8 +359,10 @@
       showElement(customNoMinTermNote, customRental);
       const eligibleRental = offer?.type === 'event' || usesRentalDates;
       showElement(rentalModeGroup, eligibleRental);
+      showElement(fixedQuantityHint, Boolean(offer?.quantity));
       if (customQuantityHint) customQuantityHint.classList.toggle('d-none', !customRental);
       showElement(customPricingNotice, customRental);
+      if (model) model.disabled = !offer;
       const withAgent = offer?.type === 'custom' || (eligibleRental && rentalMode?.value === 'avec');
       showElement(agentGroup, withAgent);
       if (startInput) startInput.required = usesRentalDates;
@@ -350,11 +387,15 @@
       }
 
       if (quantityInput) quantityInput.min = customRental ? '10' : offer?.type === 'purchase' ? '50' : '1';
+      if (recommendedPack) recommendedPack.hidden = true;
       if (!offer) {
+        showElement(mixedGroup, false);
+        if (leadTime) leadTime.textContent = '';
+        if (noticeHidden) noticeHidden.value = '';
         showError(quantityInput, quantityError, '');
         showError(targetInput, targetError, '');
         showError(endInput, dateError, '');
-        if (startInput) startInput.setCustomValidity('');
+        showError(startInput, null, '');
         if (priceDisplay) priceDisplay.textContent = '';
         if (cautionGroup) cautionGroup.classList.add('d-none');
         if (payableGroup) payableGroup.classList.add('d-none');
@@ -373,7 +414,8 @@
 
       const quantity = Number(quantityInput?.value);
       const quantityOk = validateQuantity(offer, quantity);
-      const datesOk = validateDates(offer);
+      const modelOk = validateModel(quantityOk ? quantity : 0);
+      const datesOk = validateDates(offer, quantityOk ? quantity : 0);
       const agentCount = Number(agentCountInput?.value);
       const interventionDays = Number(agentDaysInput?.value);
       const hoursPerDay = Number(agentHoursInput?.value);
@@ -384,15 +426,19 @@
         ['lyon', 'hors_lyon'].includes(agentZoneInput?.value) &&
         Boolean(agentCityInput?.value.trim())
       );
-      const valid = quantityOk && datesOk && agentValid;
-      const caution = offer.type === 'event'
-        ? calculateEventDeposit(offer.price)
-        : (professional || customRental ? calculateDeposit(quantity) : 0);
+      const valid = quantityOk && datesOk && agentValid && modelOk;
       const replacement = replacementUnitPrice(quantity);
       let total = null;
       let label = '';
       const customReference = customRental && quantityOk
         ? customRentalReference(quantity, startInput?.value, endInput?.value) : null;
+      const dayRate = customReference?.days === 1 && customReference.estimate != null;
+      const eventRate = offer.type === 'event' || dayRate;
+      // A one-day deposit is different. Wait for both dates before showing either estimate.
+      const awaitingDates = customRental && quantity <= 484 && !customReference?.days;
+      const caution = awaitingDates ? null : eventRate
+        ? calculateEventDeposit(dayRate ? customReference.estimate : offer.price)
+        : (professional || customRental ? calculateDeposit(quantity) : 0);
       if (offer.type === 'event') {
         total = offer.price;
         label = translate('booking_event_estimate', 'Tarif événement : {price} (caution distincte)')
@@ -406,15 +452,33 @@
       } else if (customRental) {
         if (customReference?.estimate != null) {
           total = customReference.estimate;
-          label = translate('custom_rental_pro_estimate',
+          if (dayRate && recommendedPack) {
+            const match = Object.keys(OFFER_CONFIG).find(key => {
+              const pack = OFFER_CONFIG[key];
+              return pack.type === 'event' && pack.quantity >= quantity;
+            });
+            if (match) {
+              recommendedPack.textContent = translate('pack_match', '{quantity} pochettes au tarif du pack {pack}')
+                .replace('{quantity}', String(quantity))
+                .replace('{pack}', translate('offer_' + match, match).split(' — ')[0]);
+              recommendedPack.hidden = false;
+            }
+          }
+          label = dayRate
+            ? translate('day_price', 'Location à la journée · {price}').replace('{price}', format(total))
+            : translate('custom_rental_pro_estimate',
             '{quantity} pochettes pendant {days} jour(s) : base estimée {price} (références Pro sur {periods} tranche(s) de 30 jours, avec plancher événementiel ; caution distincte, devis à confirmer).')
             .replace('{quantity}', String(quantity))
             .replace('{days}', String(customReference.days))
             .replace('{periods}', String(customReference.periods))
             .replace('{price}', format(total));
+        } else if (awaitingDates) {
+          label = translate('custom_rental_dates_pending',
+            'Choisissez les dates pour estimer la location et la caution de vos {quantity} pochettes.')
+            .replace('{quantity}', String(quantity));
         } else if (customReference?.monthly != null) {
           label = translate('custom_rental_pro_reference_pending',
-            '{quantity} pochettes : référence Pro {monthly}/30 jours, prix final sur devis selon volume, durée et logistique.')
+            '{quantity} pochettes, référence Pro {monthly}/30 jours. Prix final sur devis.')
             .replace('{quantity}', String(quantity))
             .replace('{monthly}', format(customReference.monthly));
         } else {
@@ -494,11 +558,11 @@
           ? translate('order_simulation_agent_incomplete',
             'Pour demander un agent, renseignez ses horaires, le nombre de journées et le lieu.')
         : !datesOk
-          ? translate('order_simulation_dates', 'Simulation indicative : précisez une date éligible (J+30 minimum) pour envoyer la demande.')
+          ? translate('order_simulation_dates', 'Vérifiez les dates de votre demande.')
           : translate('order_simulation_ready', 'Estimation indicative : montant et disponibilité définitifs soumis à devis.');
       if (cautionGroup) cautionGroup.classList.toggle('d-none', !quantityOk || caution <= 0);
-      if (depositTiers) depositTiers.classList.toggle('d-none', offer.type === 'event');
-      if (cautionHelp) cautionHelp.textContent = offer.type === 'event'
+      if (depositTiers) depositTiers.classList.toggle('d-none', eventRate);
+      if (cautionHelp) cautionHelp.textContent = eventRate
         ? translate('caution_help_event', 'Event packages: refundable deposit of 25% of the base rental price, excluding staff and extras.')
         : translate('caution_help_progressive', 'Pro and custom rentals: progressive deposit, refunded after inventory less justified deductions.');
       if (cautionDisplay && quantityOk && caution > 0) cautionDisplay.value = format(caution);
@@ -509,7 +573,7 @@
       if (packBaseHidden) packBaseHidden.value = valid && total != null ? total.toFixed(2) : '';
       if (pricingMethodHidden) pricingMethodHidden.value = valid && customRental
         ? (customReference?.estimate != null
-          ? 'Reference Pro 30j + plancher evenementiel (estimation, devis requis)'
+          ? (dayRate ? 'Pack événementiel 1 jour, caution 25 %' : 'Reference Pro 30j + plancher evenementiel (estimation, devis requis)')
           : 'Reference Pro informative, montant sur devis')
         : '';
       if (agentRateHidden) agentRateHidden.value = valid && withAgent ? AGENT_DAY_RATE.toFixed(2) : '';
@@ -533,17 +597,20 @@
         rental: 'event_essentiel', autonomous: 'event_essentiel',
         location_avec: 'event_essentiel', location_sans: 'event_essentiel',
         abonnement: 'pro_starter', pro: 'pro_business',
-        custom: 'achat', special: 'special_event'
+        custom: 'achat', special: 'location_particulier'
       };
       const offerKey = legacy[hash] || (OFFER_CONFIG[hash] ? hash : '');
       if (offerKey && offerSelect) offerSelect.value = offerKey;
       if (rentalMode && ['rental', 'location_avec'].includes(hash)) rentalMode.value = 'avec';
-      if (rentalMode && ['autonomous', 'location_sans'].includes(hash)) rentalMode.value = 'sans';
+      if (rentalMode && ['autonomous', 'location_sans', 'special'].includes(hash)) rentalMode.value = 'sans';
       refresh();
     }
 
     offerSelect?.addEventListener('change', refresh);
     quantityInput?.addEventListener('input', refresh);
+    model?.addEventListener('change', refresh);
+    windowQty?.addEventListener('input', refresh);
+    [targetInput, startInput, endInput].forEach(input => input?.addEventListener('input', refresh));
     rentalMode?.addEventListener('change', refresh);
     agentZoneInput?.addEventListener('change', refresh);
     targetInput?.addEventListener('change', refresh);
@@ -552,6 +619,14 @@
     form.querySelectorAll('[data-agent-options] input').forEach(input => {
       input.addEventListener('change', refresh);
       input.addEventListener('input', refresh);
+    });
+    // A repeat click on an unchanged fragment does not fire hashchange.
+    document.addEventListener('click', event => {
+      const choice = event.target.closest?.('a[href^="#"]');
+      if (!choice || !OFFER_CONFIG[choice.hash.slice(1)] || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (choice.hash === window.location.hash) applyOfferFromLink();
+      form.scrollIntoView({ block: 'start' });
+      offerSelect.focus({ preventScroll: true });
     });
     window.addEventListener('hashchange', applyOfferFromLink);
     document.addEventListener('language:changed', refresh);

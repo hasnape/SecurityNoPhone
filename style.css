@@ -1732,3 +1732,55 @@ a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,
 @media (max-width: 767.98px) {
   .snf-video-showcase .snf-proof-media { height: min(65vh, 30rem); }
 }
+
+/* Stock guidance and quote journey */
+.snf-rate { font-size: 1.18rem; font-weight: 650; color: var(--snf-focus-light); }
+.snf-leadtimes {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr));
+  padding: clamp(1.25rem,3vw,2.25rem) 1.5rem;
+  align-items: center;
+  gap: 1.25rem;
+  text-align: start;
+  border-block-end: 1px solid #d5dbe4;
+}
+.snf-leadtimes > div + div { border-inline-start: 3px solid var(--snf-accent); padding-inline-start: 1.25rem; }
+.snf-leadtimes strong { font-size: clamp(1.1rem, 2vw, 1.4rem); color: var(--snf-accent-strong); }
+.snf-leadtimes p { color: var(--snf-text-muted); max-width: 46ch; }
+.snf-step { margin: 1.75rem 0 1.25rem; padding-block-end: .65rem; border-block-end: 2px solid var(--snf-accent); }
+.snf-step:first-of-type { margin-block-start: 0; }
+.snf-quote :is(select,input,textarea) { min-width: 0; max-width: 100%; }
+.snf-quote .form-select { white-space: normal; text-overflow: ellipsis; }
+.snf-quote .form-control:not([type=checkbox]) { min-height: 44px; }
+.snf-quote .form-check-label { cursor: pointer; padding-block: .5rem; }
+.snf-quote .form-check-input { margin-top: .8rem; }
+.snf-quote .form-control[readonly] { background:var(--snf-surface-soft); }
+.snf-notice { background: var(--snf-surface-soft); padding: 1rem; border-inline-start: 4px solid var(--snf-accent); border-radius: 0.5rem; }
+.snf-notice [data-lead-time]:not(:empty) { margin-top: .6rem; color: var(--snf-accent-strong); }
+.snf-catalog { padding: .5rem 1rem; border: 1px solid #d6dbe2; background: var(--snf-surface); border-radius: .75rem; }
+.snf-catalog summary { min-height: 44px; padding-block: .625rem; color: var(--snf-accent-strong); }
+.snf-catalog summary:focus-visible { outline: 3px solid var(--snf-focus); outline-offset: 3px; }
+.snf-quote .snf-summary { background: var(--snf-hero); color:white; border-radius: 1rem; padding: 1.5rem; }
+.snf-summary :is(h2,h3) { color: var(--snf-focus-light); }
+.snf-summary p { color: #e1e5ee; }
+.snf-quote #orderForm, #pricing { scroll-margin-block-start: 10rem; }
+.snf-quote .price-box:empty { display: none; }
+.snf-quote .price-box { background: var(--snf-surface-soft); color: var(--snf-text); padding: 1rem; }
+.snf-quote [data-payable-estimate-amount] { color:var(--snf-accent-strong); font-size:1.15rem; }
+.snf-quote .snf-catalog .btn { white-space: normal; }
+[dir=rtl] .snf-quote .form-select { background-position: left .75rem center; padding-inline: .75rem 2.25rem; }
+[dir=rtl] .snf-quote .form-check { padding: 0 1.5em 0 0; }
+[dir=rtl] .snf-quote .form-check-input { float:right; margin-right: -1.5em; margin-left:0; }
+[dir=rtl] .snf-summary ol { padding-right:1rem; }
+.snf-banner-cta { min-height:44px; }
+.snf-banner-text { font-size:.875rem; }
+@media (max-width:767.98px) {
+  .snf-leadtimes { grid-template-columns: repeat(2,minmax(0,1fr)); gap:1rem; }
+  .snf-leadtimes > div:first-child { grid-column:1/-1; }
+  .snf-leadtimes > div + div { padding-inline-start: .625rem; }
+  .snf-quote .snf-step { font-size: 1.25rem; }
+  .snf-banner-text { flex: 1 1 12rem; }
+  .snf-announcement-banner .container { justify-content:center; gap: .25rem .65rem; }
+  .snf-home-hero { padding-block: 2rem; }
+  .snf-quote .form-select { font-size: 1rem; }
+}

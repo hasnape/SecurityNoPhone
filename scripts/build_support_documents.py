@@ -5,6 +5,8 @@ Requires ReportLab and DejaVu Sans. Runtime downloads are ordinary static PDF li
 The templates reflect PRODUCT_FACTS.md; fields are blank for handwritten completion.
 """
 from pathlib import Path
+import sys
+from reportlab import rl_config
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
@@ -16,6 +18,7 @@ from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, Table,
                                TableStyle, PageBreak, KeepTogether)
 from reportlab.lib.utils import ImageReader
 
+rl_config.useA85 = 0  # Binary PDFs, without the ASCII85 wrapper.
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'documents/support'
 OUT.mkdir(parents=True, exist_ok=True)
@@ -28,10 +31,12 @@ GOLD = colors.HexColor('#c5a14e')
 LINE = colors.HexColor('#cbd0d8')
 SOFT = colors.HexColor('#f1f4fa')
 W, H = A4
-CW = W - 36 * mm
+CW = W - 36 * mm - 12
+NOTICE = ("Jusqu’à 100 pochettes incluses, envoyez votre demande au moins <b>5 jours calendaires</b> à l’avance, "
+          "sous réserve de disponibilité. Pour <b>plus de 100 pochettes</b>, prévoyez au moins <b>30 jours calendaires</b>.")
 BODY = ParagraphStyle('body', fontName='SNF', fontSize=9.3, leading=14,
                       textColor=INK, spaceAfter=7)
-SMALL = ParagraphStyle('small', parent=BODY, fontSize=8, leading=11)
+SMALL = ParagraphStyle('small', parent=BODY, fontSize=8.6, leading=11.6)
 TITLE = ParagraphStyle('title', parent=BODY, fontName='SNF-Bold', fontSize=21,
                        leading=27, spaceAfter=12)
 SUB = ParagraphStyle('sub', parent=BODY, fontName='SNF-Bold', fontSize=11,
@@ -55,7 +60,7 @@ def fields(labels):
             for label in labels]
     t = Table(rows, colWidths=[49 * mm, CW - 49 * mm])
     t.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'TOP'),
-                          ('BOTTOMPADDING', (0, 0), (-1, -1), 8)]))
+                          ('BOTTOMPADDING', (0, 0), (-1, -1), 5)]))
     return t
 
 
@@ -63,11 +68,12 @@ def table(headers, rows, widths):
     data = [[p('<b>' + h + '</b>', SMALL) for h in headers]]
     data += [[p(value, SMALL) for value in row] for row in rows]
     t = Table(data, colWidths=[CW * v for v in widths], repeatRows=1)
-    t.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, 0), SOFT),
+    t.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#e8edf5')),
+                          ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f7f8fb')]),
                           ('GRID', (0, 0), (-1, -1), .5, LINE),
                           ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-                          ('TOPPADDING', (0, 0), (-1, -1), 8),
-                          ('BOTTOMPADDING', (0, 0), (-1, -1), 8)]))
+                          ('TOPPADDING', (0, 0), (-1, -1), 5),
+                          ('BOTTOMPADDING', (0, 0), (-1, -1), 5)]))
     return t
 
 
@@ -87,10 +93,12 @@ def frame(canvas, doc):
     canvas.setFont('SNF', 7)
     canvas.setFillColor(INK)
     canvas.drawString(18 * mm, 13 * mm, 'securitynophone.com | snophone.info@gmail.com | +33 7 45 20 13 10')
-    canvas.drawRightString(W - 18 * mm, 8 * mm, ('20/11/2026' if doc.title in ('Fiche de retour matériel', 'Grille des offres SecurityNoPhone 2026') else '18/11/2026') + ' | ' + str(doc.page))
+    canvas.drawRightString(W - 18 * mm, 8 * mm, ('21/12/2026' if doc.title in ('Fiche de retour matériel', 'Grille des offres SecurityNoPhone 2026', 'Étiquette de contact', 'Guide de formation des équipes') else '18/11/2026') + ' | ' + str(doc.page))
 
 
 def build(filename, title, story):
+    if len(sys.argv) > 1 and filename not in sys.argv[1:]:
+        return
     doc = SimpleDocTemplate(str(OUT / filename), pagesize=A4, rightMargin=18 * mm,
                             leftMargin=18 * mm, topMargin=35 * mm,
                             bottomMargin=23 * mm, title=title, invariant=1)
@@ -111,16 +119,13 @@ build('fiche-retour-materiel.pdf', 'Fiche de retour matériel', [
              'Détails : .........................................................................................................',
              '........................................................................................................................'),
     *section('Caution remboursable - selon le type de location'),
-    p('<b>Packs événementiels fixes :</b> caution 25 % du prix du pack, hors agents et suppléments : Mini 17,25 €, Essentiel 27,25 €, Confort 47,25 €, Grand 74,75 €, Prestige 112,25 €.', SMALL),
-    p('<b>Packs Pro et locations personnalisées :</b> barème progressif ci-dessous ; vente : aucune caution.', SMALL),
+    p('<b>Location à la journée jusqu’à 484 pochettes, même sur mesure</b> · 25 % du prix de location hors agents et suppléments. Mini 17,25 €, Essentiel 27,25 €, Confort 47,25 €, Grand 74,75 €, Prestige 112,25 €.', SMALL),
+    p('<b>Packs Pro et autres locations sur mesure</b> · barème par tranches ci-dessous. Aucune caution sur les achats.', SMALL),
     table(['Rang des pochettes', 'Caution par pochette dans cette tranche'],
           [['1re à 49e', '1,50 €'], ['50e à 99e', '1,40 €'],
            ['100e à 299e', '1,25 €'], ['À partir de la 300e', '1,10 €']],
           [.52, .48]),
-    p('<b>Pro et personnalisé :</b> chaque taux s applique seulement aux pochettes de sa tranche. Exemple pour 182 pochettes : 49 × 1,50 € + 50 × 1,40 € + 83 × 1,25 € = <b>247,25 €</b>. Pack événementiel Confort : <b>47,25 €</b>. Montant distinct du loyer, restitué après '
-      'inventaire et déductions justifiées éventuelles. Pochettes manquantes ou abimées '
-      'hors usure normale, imputables au client : prix de vente unitaire du lot '
-      '(5,90 / 5,50 / 4,90 EUR), sans double facturation. Ne pas facturer l usure normale.', SMALL),
+    p('Chaque taux s’applique uniquement à sa tranche. Pour 182 pochettes en pack Pro, la caution est de <b>247,25 €</b>. Restitution après inventaire, déduction faite des retenues justifiées. En cas de perte ou dommage imputable au client, le prix de vente unitaire du lot s’applique (5,90 €, 5,50 € ou 4,90 €). Usure normale exclue. Toute retenue est déduite du remplacement, sans double facturation.', SMALL),
     Spacer(1, 8 * mm), fields(['Signature client / date', 'Responsable du contrôle'])])
 
 build('bon-livraison-retour.pdf', 'Bon de livraison et retour', [
@@ -187,10 +192,12 @@ build('etiquette-contact.pdf', 'Étiquette de contact', [
     p('Rép&amp;Web<br/>10 Grande Rue de Saint-Clair<br/>69300 Caluire-et-Cuire', CENTER),
     *section('Pour une ouverture sur place',
              'Adressez-vous au responsable désigné par l’organisateur.'),
-    fields(['Responsable sur place', 'Téléphone / point d’ouverture', 'Horaires convenus']),
+    fields(['Responsable sur place', 'Téléphone', 'Point d’ouverture', 'Horaires convenus']),
     Spacer(1, 7 * mm),
     p('Pour contacter le service, indiquez votre référence, le lieu et les dates de la prestation. '
-      'Les horaires d’assistance sont ceux convenus au devis.')])
+      'Les horaires d’assistance sont ceux convenus au devis.'),
+    *section('Délais pour une prochaine demande', NOTICE),
+    p('Le délai précède l’événement, le début de la location ou la livraison souhaitée pour un achat. Le devis confirme les modèles et les dates.')])
 
 build('signaletique-bilingue.pdf', 'Espace sans photos et sans vidéos - FR / EN', [
     Spacer(1, 8 * mm), p('ESPACE SANS PHOTOS<br/>ET SANS VIDÉOS', POSTER),
@@ -203,19 +210,20 @@ build('signaletique-bilingue.pdf', 'Espace sans photos et sans vidéos - FR / EN
 
 build('guide-formation-equipes.pdf', 'Guide de formation des équipes', [
     p('Guide de formation des équipes', TITLE),
-    p('Déroulement indicatif à adapter au lieu, au modèle choisi et aux modalités du devis.'),
+    p('Adaptez ce déroulement au lieu, aux modèles et au devis accepté. L’équipe accompagne le dispositif de pochettes et n’assure pas la sécurité des personnes.'),
     fields(['Prestation / dates', 'Responsable d’équipe', 'Point d’ouverture']),
     *section('1. Préparer le dispositif',
-             'Vérifier le stock et l état des pochettes, les aimants et les documents prévus au devis. Toute demande ou achat doit être anticipé de 30 jours calendaires.',
+             NOTICE,
+             'Compter le délai avant l’événement, le début de mise à disposition ou la livraison souhaitée d’un achat. Additionner les deux modèles pour le délai, puis contrôler le stock de chaque modèle, les antivols, les aimants et le transport avant de confirmer.',
              'Identifier les zones sans photos ni vidéos, les accès et le point de sortie.',
              'Préparer la signalétique et informer les participants avant leur arrivée.'),
     *section('2. Former les personnes à l’accueil',
              'Faire un essai complet sur un téléphone de référence : positionnement, fermeture et ouverture.',
-             'Expliquer les deux modèles : la fenêtre permet l’usage de l’écran et floute la caméra avant ; '
+             'Expliquer les deux modèles : la fenêtre permet l’usage de l’écran et floute l’image de la caméra avant ; '
              'le modèle sans fenêtre empêche l’accès à l’écran.',
              'Confier les aimants aux personnes désignées et convenir du circuit des demandes d’ouverture.'),
     *section('3. Accueillir les participants',
-             'Présenter les consignes du lieu et les exceptions prévues avec l’organisateur.',
+             'Présenter les règles du lieu et les exceptions prévues, sans garantir l’absence de toute captation.',
              'Placer le téléphone dans le modèle retenu, fermer l’antivol et vérifier la fermeture.',
              'Le participant conserve son téléphone dans sa pochette. Indiquer clairement où demander une ouverture.'),
     p('<b>Phrase d’accueil possible :</b> « Les photos et vidéos ne sont pas autorisées ici. '
@@ -225,13 +233,13 @@ build('guide-formation-equipes.pdf', 'Guide de formation des équipes', [
     *section('4. Accompagner les demandes',
              'Orienter les demandes d’ouverture vers le responsable équipé de l’aimant professionnel.',
              'Appliquer les exceptions convenues, notamment les besoins d’accessibilité ou d’usage médical.',
-             'En cas de difficulté de fermeture, ne pas forcer le mécanisme ; faire vérifier le matériel.'),
+             'Ne pas forcer la fermeture. Isoler le matériel défectueux et signaler l’incident sans exposer de données personnelles.'),
     *section('5. Clôturer et restituer',
              'Ouvrir les pochettes et vérifier que chaque participant reprend son téléphone.',
              'Collecter, compter et contrôler les pochettes et aimants.',
              'Noter les manques ou dommages sur la fiche de retour, puis faire valider le constat.',
-             'Organiser l emballage et le retour avec l étiquette prépayée Mondial Relay si compatible ; conserver les preuves utiles.'),
-    *section('Checklist de fin',
+             'Organiser l’emballage et le retour avec l’étiquette prépayée Mondial Relay si compatible. Conserver le justificatif de dépôt.'),
+    *section('Contrôles de fin',
              '[  ] Téléphones récupérés par les participants',
              '[  ] Pochettes comptées et état relevé',
              '[  ] Aimants et accessoires contrôlés',
@@ -245,10 +253,9 @@ build('guide-formation-equipes.pdf', 'Guide de formation des équipes', [
 
 # Grille commerciale : caution événementielle 25 % et cautions Pro progressives.
 build('grille-offres-2026.pdf', 'Grille des offres SecurityNoPhone 2026', [
-    p('Grille commerciale - novembre 2026', TITLE),
-    p('Tarifs indicatifs TTC jusqu au devis accepté ; demande au moins 30 jours calendaires '
-      'avant événement, début de location ou livraison, y compris pour les achats. '
-      'Aucun paiement ni réservation automatique.'),
+    p('Offres et tarifs', TITLE),
+    p(NOTICE),
+    p('Le délai précède l’événement, le début de location ou la livraison souhaitée pour un achat. Le devis confirme les dates, les modèles et le transport. Tarifs TTC indicatifs. Aucune réservation automatique.', SMALL),
     *section('1. Événements ponctuels - une journée'),
     table(['Pack', 'Pochettes', 'Prix TTC', 'Caution (25 %)'],
           [['Mini','49','69 €','17,25 €'], ['Essentiel','97','109 €','27,25 €'],
@@ -259,27 +266,24 @@ build('grille-offres-2026.pdf', 'Grille des offres SecurityNoPhone 2026', [
           [['Éducation','92','69 €','207 €'], ['Starter','182','119 €','357 €'],
            ['Business','363','229 €','687 €'], ['Entreprise','605','349 €','1 047 €']],
           [.33,.17,.24,.26]),
-    *section('3. Location personnalisée - particulier ou professionnel, dès 10 pochettes',
-             'Aucune durée minimale, y compris une journée. Référence Pro par période '
-             'de 30 jours commencée : 10-92 pochettes 69 €, 93-182 119 €, '
-             '183-363 229 €, 364-605 349 €. Pour 10-484 pochettes, le prix '
-             'indicatif n est pas inférieur au pack événementiel couvrant '
-             'la quantité. À partir de 485 : prix de location sur devis uniquement.'),
+    *section('3. Location sur mesure dès 10 pochettes, durée libre',
+             '<b>Une journée.</b> Jusqu’à 484 pochettes, le tarif et la caution du plus petit pack couvrant le besoin s’appliquent, pour les particuliers comme pour les professionnels.',
+             '<b>Plusieurs jours.</b> Retenir le plus élevé entre le tarif de ce pack et le cumul des périodes de 30 jours commencées (10 à 92 pochettes · 69 €, 93 à 182 · 119 €, 183 à 363 · 229 €, 364 à 605 · 349 €). Au-delà de 484 pochettes, prix sur devis uniquement.'),
     *section('4. Vente définitive - dès 50 pochettes'),
     table(['Quantité achetée', 'Prix unitaire TTC'],
           [['50-99','5,90 €'], ['100-299','5,50 €'], ['300 et plus','4,90 €']],
           [.55,.45]),
     PageBreak(),
     p('Caution, logistique et conditions', TITLE),
-    p('Packs événementiels : caution remboursable égale à 25 % du prix du pack, hors agents et suppléments. Packs Pro et locations personnalisées : barème progressif ci-dessous. Achat définitif : aucune caution.'),
-    *section('5. Caution progressive : Pro et location personnalisée uniquement'),
+    p('Pour une journée jusqu’à 484 pochettes, y compris sur mesure, la caution correspond à <b>25 %</b> du prix de location hors agent et suppléments. Aucune caution pour un achat.'),
+    *section('5. Caution par tranches pour les packs Pro et les autres locations sur mesure'),
     table(['Rang des pochettes mises à disposition', 'Taux marginal'],
           [['1re à 49e','1,50 € / pochette'],
            ['50e à 99e','1,40 € / pochette'],
            ['100e à 299e','1,25 € / pochette'],
            ['À partir de la 300e','1,10 € / pochette']],
           [.55,.45]),
-    p('Chaque taux s applique seulement aux pochettes de sa tranche. Pour Pro/personnalisé : 182 pochettes = 247,25 €. Pour le pack événementiel Confort : 47,25 € (25 % de 189 €).', SMALL),
+    p('Chaque taux s’applique seulement à sa tranche. Exemple pour 182 pochettes en formule Pro · 247,25 €. Pour une journée en pack Confort · 47,25 € (25 % de 189 €).', SMALL),
     *section('6. Restitution, perte et remplacement',
              'Caution distincte du prix de location, remboursable après inventaire, '
              'sous réserve de déductions justifiées. Usure normale non facturée. '
@@ -295,7 +299,10 @@ build('grille-offres-2026.pdf', 'Grille des offres SecurityNoPhone 2026', [
              'si dimensions, poids et Point Relais/Locker compatibles. '
              'Colis exceptionnels ou multiples chiffrés au devis. '
              'Achat : livraison standard selon le colis confirmé.'),
-    p('<b>Demander un devis :</b> securitynophone.com/commande.html ; '
+    *section('9. Modèles et disponibilité',
+             'Avec fenêtre, l’écran reste accessible et l’image de la caméra avant est floutée. Sans fenêtre, l’écran reste inaccessible dans la pochette fermée. Pour un lot mixte, détaillez les deux quantités. Le délai dépend du total. La disponibilité se vérifie pour chaque modèle.',
+             'Exemple de demande · 90 avec fenêtre et 10 sans fenêtre donnent un total de 100 pochettes. Prévoir au minimum 5 jours calendaires, sous réserve de disponibilité. Dès 101, prévoir 30 jours minimum.'),
+    p('<b><link href="https://securitynophone.com/commande.html" color="#765411">Demander un devis sur securitynophone.com/commande.html</link></b><br/>'
       'snophone.info@gmail.com ; +33 7 45 20 13 10. '
       'Montants indicatifs, disponibilités et conditions à confirmer avant accord.'),
 ])
