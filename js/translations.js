@@ -1,5 +1,7 @@
 window.translations = {
   "fr": {
+    "nexus_support_cta": "Espace d’assistance client",
+    "nexus_support_desc": "Portail Nexus Support Hub (accès pilote en français, anglais et arabe ; historique limité à 7 jours). Connectez-vous pour poser une question et suivre vos demandes. Pour une urgence sur place, utilisez le point d’ouverture désigné ; le téléphone et l’e-mail restent disponibles.",
     "deposit_tier_rate_1": "1,50 €",
     "deposit_tier_rate_2": "1,40 €",
     "deposit_tier_rate_3": "1,25 €",
@@ -1010,6 +1012,8 @@ window.translations = {
     "pouch_guide": "Avec fenêtre, l’écran reste accessible et l’image de la caméra avant est floutée. Sans fenêtre, l’écran est inaccessible tant que la pochette reste fermée."
   },
   "en": {
+    "nexus_support_cta": "Customer support portal",
+    "nexus_support_desc": "Nexus Support Hub portal (pilot access in French, English and Arabic; history limited to 7 days). Sign in to ask a question and follow your requests. For an on-site emergency, use the designated unlocking point; phone and email support remain available.",
     "deposit_tier_rate_1": "€1.50",
     "deposit_tier_rate_2": "€1.40",
     "deposit_tier_rate_3": "€1.25",
@@ -2020,6 +2024,8 @@ window.translations = {
     "pouch_guide": "With a window, guests can use the screen and the front camera image is blurred. Without a window the screen is inaccessible while the pouch is closed."
   },
   "de": {
+    "nexus_support_cta": "Kunden-Supportportal",
+    "nexus_support_desc": "Nexus Support Hub-Portal (Pilotzugang auf Französisch, Englisch und Arabisch; Verlauf auf 7 Tage begrenzt). Melden Sie sich an, um eine Frage zu stellen oder Ihre Anfragen zu verfolgen. Bei einem Notfall vor Ort nutzen Sie die vorgesehene Öffnungsstelle; Telefon und E-Mail bleiben verfügbar.",
     "deposit_tier_rate_1": "1,50 €",
     "deposit_tier_rate_2": "1,40 €",
     "deposit_tier_rate_3": "1,25 €",
@@ -3027,6 +3033,8 @@ window.translations = {
     "pouch_guide": "Mit Fenster bleibt der Bildschirm nutzbar und das Bild der Frontkamera wird unscharf. Ohne Fenster ist der Bildschirm in der geschlossenen Hülle nicht zugänglich."
   },
   "ar": {
+    "nexus_support_cta": "بوابة دعم العملاء",
+    "nexus_support_desc": "بوابة Nexus Support Hub (وصول تجريبي بالفرنسية والإنجليزية والعربية، وسجل محدود بـ 7 أيام). سجّل الدخول لطرح سؤال ومتابعة طلباتك. في حالات الطوارئ في الموقع، توجّه إلى نقطة فتح الحوافظ المحددة؛ يظل الدعم عبر الهاتف والبريد الإلكتروني متاحًا.",
     "deposit_tier_rate_1": "1.50 €",
     "deposit_tier_rate_2": "1.40 €",
     "deposit_tier_rate_3": "1.25 €",
