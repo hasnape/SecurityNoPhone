@@ -49,6 +49,12 @@
     const relevant = '#offerType,#quantity,#pouchModel,#windowQty,#requestedDate,#startDate,#endDate';
     for (const event of ['change','input']) form.addEventListener(event,e=>{if(e.target.matches(relevant))update();});
     window.addEventListener('hashchange',()=>setTimeout(update,0));
+    // The catalogue can reapply the same fragment without dispatching hashchange.
+    // Wait until order-form.js has applied its pack and recalculated the fields.
+    document.addEventListener('click', event => {
+      const choice=event.target.closest?.('a[href^="#"]');
+      if (choice?.hash && choice.hash===window.location.hash && !event.ctrlKey && !event.metaKey && !event.shiftKey) setTimeout(update,0);
+    });
     document.addEventListener('language:changed',()=>render(state));
     update();
   });
