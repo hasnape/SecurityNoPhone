@@ -16,6 +16,10 @@ test('admin client uses shared public config, requires token, limits RPCs and ne
   assert.equal(calls[0].options.credentials,'omit');
   await api.login(' test@example.invalid ','invalid-test-password');
   assert.deepEqual(JSON.parse(calls[1].options.body),{email:'test@example.invalid',password:'invalid-test-password'});
+  await assert.rejects(api.changePassword('short','test-token'),/invalid_password_change/);
+  await assert.rejects(api.changePassword('test-password-12',null),/invalid_password_change/);
+  await api.changePassword('test-password-12','test-token');
+  assert.match(calls[2].url,/\/auth\/v1\/user$/);assert.equal(calls[2].options.method,'PUT');assert.equal(calls[2].options.headers.Authorization,'Bearer test-token');assert.deepEqual(JSON.parse(calls[2].options.body),{password:'test-password-12'});
   global.fetch=async()=>({ok:false,status:400,json:async()=>({error_code:'invalid_credentials',message:'Invalid login credentials'})});
   await assert.rejects(api.login('test@example.invalid','invalid-test-password'),e=>e.code==='invalid_credentials'&&e.status===400);
  }finally{global.fetch=oldFetch;}
