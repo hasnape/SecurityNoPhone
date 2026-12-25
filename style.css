@@ -1784,3 +1784,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,
   .snf-home-hero { padding-block: 2rem; }
   .snf-quote .form-select { font-size: 1rem; }
 }
+
+/* Stock availability: statuses include readable text, not color alone. */
+.snf-availability [data-state="available"] { color:#17643a; }
+.snf-availability [data-state="insufficient"] { color:#982b26; }
+.snf-availability [data-state="manual"], .snf-availability [data-state="offline"] { color:var(--snf-accent-strong,#765411); }

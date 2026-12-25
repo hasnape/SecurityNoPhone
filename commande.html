@@ -7,7 +7,7 @@
   <title data-i18n="seo_commande_title">Demander un devis | SecurityNoPhone</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icon-css@3.5.0/css/flag-icon.min.css">
-  <link rel="stylesheet" href="style.css?v=20261221-devis-v1">
+  <link rel="stylesheet" href="style.css?v=20261225-booking-v1">
   <link rel="canonical" href="https://securitynophone.com/commande.html" />
   <meta data-i18n="seo_commande_description" name="description" content="Le formulaire transmet votre demande. Les disponibilités, le matériel et le prix définitif doivent être confirmés par nos équipes avant réservation. Aucun paiement n’est effectué ici." />
   <meta name="keywords" content="commander pochette anti smartphone, location anti-photo, devis SecurityNoPhone" />
@@ -180,6 +180,12 @@
                 data-msg-range="La date de fin doit être postérieure ou égale à la date de début."
                 data-msg-min-duration="Minimum trois mois calendaires de location."></div>
             </div>
+
+            <section class="snf-notice mb-3 snf-availability" id="availabilityPanel" aria-labelledby="availabilityTitle">
+              <h3 class="h6 mb-2" id="availabilityTitle" data-i18n="availability_title">Disponibilité indicative du matériel</h3>
+              <p id="availabilityStatus" role="status" aria-live="polite" class="fw-semibold mb-2" data-state="choose">Choisissez un modèle, une quantité et vos dates de location.</p>
+              <p class="small mb-0" data-i18n="availability_note">Le contrôle porte sur les dates saisies et un déverrouilleur. Les dates de livraison, de retour et les besoins supplémentaires seront confirmés par devis. Aucune réservation automatique.</p>
+            </section>
 
             <div class="mb-3 d-none" data-agent-options>
               <h3 class="h6 text-uppercase text-muted" data-i18n="agent_options_title">Prestation avec agent</h3>
@@ -358,10 +364,12 @@
   <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
   <script>AOS.init();</script>
 
-  <script src="js/translations.js?v=20261223-real-media-v1"></script>
+  <script src="js/translations.js?v=20261225-booking-v1"></script>
 
   <script src="js/main.js?v=20261221-devis-v1"></script>
   <script src="js/order-form.js?v=20261221-devis-v1"></script>
+  <script src="js/booking-public-api.js?v=20261225-booking-v1"></script>
+  <script src="js/booking-availability.js?v=20261225-booking-v1"></script>
 </body>
 
 </html>
