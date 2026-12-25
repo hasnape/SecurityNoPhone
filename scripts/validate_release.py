@@ -18,7 +18,7 @@ PAGES = ['index.html', 'solutions.html', 'accompagnement.html', 'experience.html
          'clients.html', 'secteurs.html', 'contact.html', 'blog.html', 'ressources.html',
          'support.html', 'commande.html', 'suivi.html', 'mentions-legales.html',
          'cgv.html', 'cgu.html', 'confidentialite.html', 'cookies.html',
-         'retraction.html', 'mediation.html']
+         'retraction.html', 'mediation.html', 'gestion-reservations.html']
 errors, warnings, checks = [], [], []
 
 
@@ -204,6 +204,8 @@ rental_test_result = run(['node', '--test', 'tests/rental-term.test.cjs'])
 checks.append('Three-month fixed professional minimum, flexible custom periods and quote-only regression tests')
 run(['node', '--test', 'tests/booking-availability.test.cjs'])
 checks.append('Booking request model, mixed quantities, event and rental dates')
+run(['node', '--test', 'tests/booking-admin-api.test.cjs'])
+checks.append('Admin API permits only authenticated management methods; login errors preserved')
 inventory_test_result = run([sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_*.py'])
 checks.append('Python regressions: committed deployment inventory and SEO contracts')
 warnings.append('Mobile, real form delivery, payment, logistics and legal validation require separate evidence.')

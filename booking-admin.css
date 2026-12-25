@@ -1,0 +1,24 @@
+/* Only loaded on the private-management login/dashboard. */
+.snf-month-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;}
+.snf-month-label {text-align:center;font-size:.8rem;font-weight:600;}
+.snf-month-day {display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;min-width:0;background:#fff;border:1px solid #d6dae2;border-radius:6px;color:#1d2330;padding:2px;}
+.snf-month-day small {font-size:clamp(.65rem,2vw,.8rem);line-height:1.15;}
+.snf-month-day.occupied {background:#fff3d4;border-color:#c5a14e;}
+.snf-month-day.saturated {background:#ffe5e2;border-color:#982b26;color:#70201b;}
+.snf-month-day[aria-pressed="true"] {outline:2px solid #765411;outline-offset:1px;}
+
+/* Private admin: mobile-first readable dashboard, no data until login. */
+.snf-booking-admin {max-width:1080px;}
+.snf-booking-admin [hidden] {display:none!important;}
+.snf-admin-message:empty {display:none;}
+.snf-admin-message:not(:empty) {padding:.75rem 1rem;border:1px solid currentColor;border-radius:.5rem;background:#fff;position:sticky;top:.5rem;z-index:5;}
+.snf-admin-stat {border:1px solid #d6dae2;border-radius:.75rem;background:#fff;padding:.85rem 1rem;display:flex;flex-direction:column;}
+.snf-admin-stat span {font-size:.875rem;color:var(--snf-text-muted,#5c6470);}
+.snf-admin-stat strong {font-size:1.55rem;color:var(--snf-text,#1d2330);}
+.snf-booking-admin input,.snf-booking-admin button {min-height:44px;}
+.snf-booking-admin input[type=checkbox] {min-height:auto;}
+.snf-booking-admin .snf-month-day {overflow-wrap:anywhere;min-height:44px;}
+.snf-booking-admin .snf-month-controls button {min-width:44px;}
+.snf-booking-admin .snf-month-controls strong {text-align:center;}
+.snf-booking-admin #reservationList article {overflow-wrap:anywhere;}
+@media(max-width:400px){.snf-booking-admin .snf-month-grid{gap:2px}.snf-booking-admin .snf-month-day small{font-size:.63rem}}

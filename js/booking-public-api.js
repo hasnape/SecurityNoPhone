@@ -9,5 +9,6 @@
     const status = await res.json();
     return ['available','insufficient','manual'].includes(status) ? status : 'manual';
   }
+  root.snfBookingConfig = Object.freeze({ origin: new URL(endpoint).origin, publishableKey });
   root.snfPublicAvailability = Object.freeze({ check });
 })(typeof window !== 'undefined' ? window : globalThis);
