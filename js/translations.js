@@ -1018,7 +1018,16 @@ window.translations = {
     "stock_explain": "Jours calendaires avant la date souhaitée, selon la disponibilité de chaque modèle et le transport. Confirmation sur devis.",
     "quote_lead": "Quand faire votre demande ?",
     "order_guide_status": "Aucun paiement en ligne. Seul le devis accepté confirme la réservation.",
-    "pouch_guide": "Avec fenêtre, l’écran reste accessible et l’image de la caméra avant est floutée. Sans fenêtre, l’écran est inaccessible tant que la pochette reste fermée."
+    "pouch_guide": "Avec fenêtre, l’écran reste accessible et l’image de la caméra avant est floutée. Sans fenêtre, l’écran est inaccessible tant que la pochette reste fermée.",
+    "availability_title": "Disponibilité indicative du matériel",
+    "availability_choose": "Choisissez un modèle, une quantité et vos dates de location. Les achats et demandes spéciales sont étudiés sur devis.",
+    "availability_checking": "Vérification en cours…",
+    "availability_available": "Matériel disponible pour les dates saisies, sous réserve de transport et de confirmation du devis.",
+    "availability_insufficient": "Le stock ou les déverrouilleurs actuellement disponibles ne suffisent pas. Vous pouvez demander un devis pour une solution adaptée.",
+    "availability_manual": "Inventaire en cours de validation : disponibilité à confirmer sur devis.",
+    "availability_offline": "Disponibilité non vérifiable pour le moment. Votre demande de devis reste possible.",
+    "availability_note": "Le contrôle porte sur les dates saisies et un déverrouilleur. Les dates de livraison, de retour et les besoins supplémentaires seront confirmés par devis. Aucune réservation automatique.",
+    "availability_privacy_note": "Pour consulter les disponibilités du matériel, le site transmet à la base SecurityNoPhone hébergée par Supabase les dates, les quantités et le modèle sélectionnés, sans les coordonnées du formulaire. Le prestataire peut traiter des données techniques de connexion. Cette consultation ne constitue pas une réservation."
   },
   "en": {
     "nexus_support_cta": "Customer support portal",
@@ -2039,7 +2048,16 @@ window.translations = {
     "stock_explain": "Calendar days before your requested date, subject to model availability and shipping. Confirmed by quote.",
     "quote_lead": "When to request a quote",
     "order_guide_status": "No online payment. Only an accepted quote confirms your booking.",
-    "pouch_guide": "With a window, guests can use the screen and the front camera image is blurred. Without a window the screen is inaccessible while the pouch is closed."
+    "pouch_guide": "With a window, guests can use the screen and the front camera image is blurred. Without a window the screen is inaccessible while the pouch is closed.",
+    "availability_title": "Indicative equipment availability",
+    "availability_choose": "Choose a model, quantity and rental dates. Purchases and special requests are reviewed by quote.",
+    "availability_checking": "Checking availability…",
+    "availability_available": "Equipment available for your selected dates, subject to transport and confirmation of the quote.",
+    "availability_insufficient": "Currently available pouches or unlockers are insufficient. You can request a quote for a tailored solution.",
+    "availability_manual": "Inventory is being verified: availability must be confirmed by quote.",
+    "availability_offline": "Availability cannot be checked right now. You can still request a quote.",
+    "availability_note": "This check covers the selected dates and one unlocker. Delivery, return dates and additional requirements will be confirmed by quote. No automatic reservation.",
+    "availability_privacy_note": "To check equipment availability, the site sends the selected dates, quantities and model to the SecurityNoPhone database hosted by Supabase, without the quote form contact details. The provider may process technical connection data. This check is not a reservation."
   },
   "de": {
     "nexus_support_cta": "Kunden-Supportportal",
@@ -3057,7 +3075,16 @@ window.translations = {
     "stock_explain": "Kalendertage vor dem Wunschtermin, je nach Modellverfügbarkeit und Versand. Bestätigung im Angebot.",
     "quote_lead": "Wann anfragen?",
     "order_guide_status": "Keine Onlinezahlung. Buchung erst nach Angebotsannahme.",
-    "pouch_guide": "Mit Fenster bleibt der Bildschirm nutzbar und das Bild der Frontkamera wird unscharf. Ohne Fenster ist der Bildschirm in der geschlossenen Hülle nicht zugänglich."
+    "pouch_guide": "Mit Fenster bleibt der Bildschirm nutzbar und das Bild der Frontkamera wird unscharf. Ohne Fenster ist der Bildschirm in der geschlossenen Hülle nicht zugänglich.",
+    "availability_title": "Unverbindliche Materialverfügbarkeit",
+    "availability_choose": "Wählen Sie Modell, Menge und Mietzeitraum. Käufe und Sonderanfragen werden per Angebot geprüft.",
+    "availability_checking": "Verfügbarkeit wird geprüft…",
+    "availability_available": "Material für die gewählten Tage verfügbar, vorbehaltlich Transport und Angebotsbestätigung.",
+    "availability_insufficient": "Der aktuelle Bestand an Taschen oder Öffnern reicht nicht aus. Sie können ein individuelles Angebot anfragen.",
+    "availability_manual": "Der Bestand wird geprüft; Verfügbarkeit wird im Angebot bestätigt.",
+    "availability_offline": "Verfügbarkeit derzeit nicht prüfbar. Sie können weiterhin ein Angebot anfragen.",
+    "availability_note": "Die Prüfung betrifft die gewählten Tage und einen Öffner. Lieferung, Rückgabe und zusätzlicher Bedarf werden im Angebot bestätigt. Keine automatische Reservierung.",
+    "availability_privacy_note": "Zur Verfügbarkeitsprüfung übermittelt die Website die ausgewählten Daten, Mengen und das Modell an die bei Supabase gehostete SecurityNoPhone-Datenbank, ohne die Kontaktdaten aus dem Angebotsformular. Der Anbieter kann technische Verbindungsdaten verarbeiten. Die Prüfung ist keine Reservierung."
   },
   "ar": {
     "nexus_support_cta": "بوابة دعم العملاء",
@@ -4074,6 +4101,15 @@ window.translations = {
     "stock_explain": "أيام تقويمية قبل التاريخ المطلوب حسب توفر كل طراز وإمكانية الشحن. التأكيد بعرض سعر.",
     "quote_lead": "متى ترسل طلبك؟",
     "order_guide_status": "لا دفع عبر الإنترنت. يتأكد الحجز بعد قبول عرض السعر.",
-    "pouch_guide": "مع النافذة يمكن استخدام الشاشة وتكون صورة الكاميرا الأمامية مشوشة. دون نافذة لا يمكن الوصول إلى الشاشة ما دامت الحافظة مغلقة."
+    "pouch_guide": "مع النافذة يمكن استخدام الشاشة وتكون صورة الكاميرا الأمامية مشوشة. دون نافذة لا يمكن الوصول إلى الشاشة ما دامت الحافظة مغلقة.",
+    "availability_title": "التوفر المبدئي للمعدات",
+    "availability_choose": "اختر الطراز والكمية وتواريخ الإيجار. تتم دراسة الشراء والطلبات الخاصة عبر عرض سعر.",
+    "availability_checking": "جارٍ التحقق من التوفر…",
+    "availability_available": "المعدات متوفرة في التواريخ المحددة، رهناً بالنقل وتأكيد عرض السعر.",
+    "availability_insufficient": "المخزون المتاح حالياً من الحافظات أو أدوات الفتح غير كافٍ. يمكنك طلب عرض سعر لحل مناسب.",
+    "availability_manual": "جارٍ التحقق من المخزون؛ يتم تأكيد التوفر بعرض السعر.",
+    "availability_offline": "يتعذر التحقق من التوفر حالياً. لا يزال بإمكانك طلب عرض سعر.",
+    "availability_note": "يشمل التحقق التواريخ المحددة وأداة فتح واحدة. يتم تأكيد التسليم والإرجاع والاحتياجات الإضافية بعرض السعر. لا يوجد حجز تلقائي.",
+    "availability_privacy_note": "للتحقق من توفر المعدات يرسل الموقع التواريخ والكميات والطراز المحدد إلى قاعدة بيانات SecurityNoPhone المستضافة لدى Supabase، دون بيانات الاتصال من نموذج عرض السعر. قد يعالج المزود بيانات الاتصال التقنية. لا يُعد هذا التحقق حجزًا."
   }
 };
