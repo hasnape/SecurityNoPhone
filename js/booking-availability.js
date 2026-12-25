@@ -1,0 +1,55 @@
+(function () {
+  'use strict';
+  function readRequest(form) {
+    const offer = form.querySelector('#offerType')?.value;
+    const model = form.querySelector('#pouchModel')?.value;
+    const qty = Number(form.querySelector('#quantity')?.value);
+    const event = offer?.startsWith('event_');
+    const rental = event || offer?.startsWith('pro_') || ['location_particulier','location_pro'].includes(offer);
+    if (!rental || !Number.isSafeInteger(qty) || qty < 1 || qty > 100000) return null;
+    const first = form.querySelector(event ? '#requestedDate' : '#startDate');
+    const last = event ? first : form.querySelector('#endDate');
+    if (!first?.value || !last?.value || first.validity?.valid === false || last.validity?.valid === false || last.value < first.value) return null;
+    let windowQty = 0, opaqueQty = 0;
+    if (model === 'avec_fenetre') windowQty = qty;
+    else if (model === 'sans_fenetre') opaqueQty = qty;
+    else if (model === 'mixte') {
+      windowQty = Number(form.querySelector('#windowQty')?.value);
+      if (!Number.isSafeInteger(windowQty) || windowQty<1 || windowQty>=qty) return null;
+      opaqueQty = qty-windowQty;
+    } else return null;
+    return {p_start:first.value,p_end:last.value,p_window:windowQty,p_opaque:opaqueQty,p_openers:1};
+  }
+  if (typeof module !== 'undefined') module.exports = {readRequest};
+  if (typeof document === 'undefined') return;
+  document.addEventListener('DOMContentLoaded', () => {
+    const form = document.querySelector('#orderForm'), panel = document.querySelector('#availabilityPanel'), status = document.querySelector('#availabilityStatus');
+    if (!form || !panel || !status) return;
+    let timer, controller, sequence=0, state='choose';
+    const render = value => {
+      state=value; status.dataset.state=value;
+      status.textContent=window.translations?.[document.documentElement.lang]?.['availability_'+value] || window.translations?.fr?.['availability_'+value] || 'Disponibilité à confirmer sur devis.';
+    };
+    function update() {
+      const token=++sequence;
+      clearTimeout(timer); controller?.abort();
+      const args=readRequest(form);
+      if (!args) {render('choose');return;}
+      render('checking');
+      timer=setTimeout(async()=>{
+        controller=new AbortController(); const current=controller;
+        const timeout=setTimeout(()=>current.abort(),6000);
+        try {
+          const response=await window.snfPublicAvailability.check(args,current.signal);
+          if (token===sequence) render(['available','insufficient','manual'].includes(response)?response:'manual');
+        } catch (_) {if(token===sequence) render('offline');}
+        finally {clearTimeout(timeout);}
+      },350);
+    }
+    const relevant = '#offerType,#quantity,#pouchModel,#windowQty,#requestedDate,#startDate,#endDate';
+    for (const event of ['change','input']) form.addEventListener(event,e=>{if(e.target.matches(relevant))update();});
+    window.addEventListener('hashchange',()=>setTimeout(update,0));
+    document.addEventListener('language:changed',()=>render(state));
+    update();
+  });
+})();

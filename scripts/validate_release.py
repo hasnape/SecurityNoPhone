@@ -202,6 +202,8 @@ checks.append('Private/business custom rentals: DOM-like simulation, pricing and
 checks.append('Recovered commercial modules: packs, simulation, agent modes and tracking')
 rental_test_result = run(['node', '--test', 'tests/rental-term.test.cjs'])
 checks.append('Three-month fixed professional minimum, flexible custom periods and quote-only regression tests')
+run(['node', '--test', 'tests/booking-availability.test.cjs'])
+checks.append('Booking request model, mixed quantities, event and rental dates')
 inventory_test_result = run([sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_*.py'])
 checks.append('Python regressions: committed deployment inventory and SEO contracts')
 warnings.append('Mobile, real form delivery, payment, logistics and legal validation require separate evidence.')

@@ -144,8 +144,9 @@ class SecurityNoPhoneOffers2026(unittest.TestCase):
                 html = (ROOT / (name + ".html")).read_text(encoding="utf-8")
                 version = "20261221-devis-v1"
                 self.assertIn(f"js/main.js?v={version}", html)
-                self.assertIn(f"style.css?v={version}", html)
-                self.assertIn("js/translations.js?v=20261223-real-media-v1", html)
+                self.assertIn(f"style.css?v={'20261225-booking-v1' if name == 'commande' else version}", html)
+                translation_version = "20261225-booking-v1" if name in ("commande", "confidentialite") else "20261223-real-media-v1"
+                self.assertIn(f"js/translations.js?v={translation_version}", html)
         self.assertIn("js/order-form.js?v=20261221-devis-v1", PAGES["commande.html"])
 
     def test_retired_three_day_and_old_price_offers_not_in_current_pages(self):
