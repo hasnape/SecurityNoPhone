@@ -50,13 +50,13 @@ test('estimate is visible without requested dates but cannot be booked automatic
   assert.match(calculator, /const DEPOSIT_TIERS = Object\.freeze/);
   assert.match(calculator, /function calculateDeposit\(quantity\)/);
   assert.match(calculator, /form\.addEventListener\('submit'/);
-  assert.match(order, /https:\/\/formspree\.io\/f\/xqaqogdv/);
+  assert.match(order, /https:\/\/formspree\.io\/f\/mbgyqblr/);
 });
 test('order tracking is reachable and requests contact rather than inventing status', () => {
   assert.match(nav, /href="suivi\.html"/);
   assert.match(nav, /href="commande\.html#simulateur"/);
   assert.match(nav, /href="index\.html#pricing"/);
-  assert.match(tracking, /action="https:\/\/formspree\.io\/f\/xqaqogdv"/);
+  assert.match(tracking, /action="https:\/\/formspree\.io\/f\/mbgyqblr"/);
   assert.match(tracking, /name="reference_commande"/);
   assert.match(tracking, /name="email"/);
   assert.match(trackingJS, /buildTrackingContact/);

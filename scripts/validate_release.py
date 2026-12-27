@@ -119,8 +119,19 @@ order = (ROOT / 'commande.html').read_text()
 parsed = Page()
 parsed.feed(order)
 form = next((f for f in parsed.forms if f.get('id') == 'orderForm'), {})
-if form.get('action') != 'https://formspree.io/f/xqaqogdv' or form.get('method', '').upper() != 'POST':
+if form.get('action') != 'https://formspree.io/f/mbgyqblr' or form.get('method', '').upper() != 'POST':
     errors.append('Primary form transport contract changed')
+# All SecurityNoPhone forms previously routed through legacy Formspree accounts.
+for filename, form_id in [('suivi.html', 'trackingForm'), ('index_es.html', 'contactForm'),
+                          ('index_fully_translated_ar_.html', 'contactForm'),
+                          ('index_fully_translated_de.html', 'contactForm'),
+                          ('includes/test.html', 'contactForm')]:
+    parsed_form = Page()
+    parsed_form.feed((ROOT / filename).read_text())
+    target = next((f for f in parsed_form.forms if f.get('id') == form_id), {})
+    if target.get('action') != 'https://formspree.io/f/mbgyqblr' or target.get('method', '').upper() != 'POST':
+        errors.append(f'{filename}: dedicated Formspree transport contract changed')
+checks.append('Dedicated Formspree endpoint for order, tracking and legacy contact forms')
 for value in ['event_mini', 'event_essentiel', 'event_confort', 'event_grand',
               'event_prestige', 'pro_education', 'pro_starter', 'pro_business',
               'pro_entreprise', 'location_particulier', 'location_pro', 'achat', 'special_event']:

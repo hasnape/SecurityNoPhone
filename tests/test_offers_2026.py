@@ -40,7 +40,7 @@ class SecurityNoPhoneOffers2026(unittest.TestCase):
     def test_form_packages_and_existing_contact_contract(self):
         form = PAGES["commande.html"]
         script = PAGES["js/order-form.js"]
-        self.assertIn('action="https://formspree.io/f/xqaqogdv"', form)
+        self.assertIn('action="https://formspree.io/f/mbgyqblr"', form)
         self.assertIn('method="POST"', form)
         for name in ("offre", "quantite", "date_debut", "date_fin", "date_souhaitee",
                      "nom", "email", "adresse", "_gotcha", "montant_total_estime",
