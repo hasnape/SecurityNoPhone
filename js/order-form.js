@@ -61,7 +61,13 @@
     { upTo: 303, amount: 299 },
     { upTo: 484, amount: 449 }
   ]);
-  // Same one-day price for all clients; no automatic multi-day price.
+  // One uniform daily grid; each additional day costs a fraction of the base
+  // daily pack, never a percentage of the accumulated total.
+  function rentalDurationPercent(days) {
+    if (!Number.isSafeInteger(days) || days < 1) return null;
+    return 100 + 40 * Math.min(2, days - 1) +
+      20 * Math.max(0, Math.min(4, days - 3)) + 5 * Math.max(0, days - 7);
+  }
   function customRentalReference(quantity, startISO, endISO) {
     if (!Number.isSafeInteger(quantity) || quantity < 10) return null;
     const event = CUSTOM_EVENT_FLOOR.find(band => quantity <= band.upTo);
@@ -70,7 +76,8 @@
     if (!start || !end || end < start) return reference;
     reference.days = Math.round((Date.parse(end + 'T00:00:00Z') -
       Date.parse(start + 'T00:00:00Z')) / 86400000) + 1;
-    if (event && reference.days === 1) reference.estimate = event.amount;
+    const percent = rentalDurationPercent(reference.days);
+    if (event && percent !== null) reference.estimate = event.amount * percent / 100;
     return reference;
   }
 
@@ -391,7 +398,7 @@
       } else if (customRental) {
         if (customReference?.estimate != null) {
           total = customReference.estimate;
-          if (dayRate && recommendedPack) {
+          if (recommendedPack) {
             const match = Object.keys(OFFER_CONFIG).find(key => {
               const pack = OFFER_CONFIG[key];
               return pack.type === 'event' && pack.quantity >= quantity;
@@ -403,7 +410,11 @@
               recommendedPack.hidden = false;
             }
           }
-          label = translate('day_price', 'Location à la journée · {price}').replace('{price}', format(total));
+          label = dayRate
+            ? translate('day_price', 'Location à la journée · {price}').replace('{price}', format(total))
+            : translate('custom_rental_progressive_estimate', 'Location dégressive : {quantity} pochettes, {days} jours, {price} TTC hors caution. Prix définitif sur devis.')
+              .replace('{quantity}', String(quantity)).replace('{days}', String(customReference.days))
+              .replace('{price}', format(total));
         } else if (awaitingDates) {
           label = translate('custom_rental_dates_pending',
             'Choisissez les dates pour estimer la location et la caution de vos {quantity} pochettes.')
@@ -499,7 +510,7 @@
           estimatedOutlay !== null) payableAmount.textContent = format(estimatedOutlay);
       if (packBaseHidden) packBaseHidden.value = valid && total != null ? total.toFixed(2) : '';
       if (pricingMethodHidden) pricingMethodHidden.value = valid && customRental
-        ? (dayRate ? 'Pack journalier, caution 25 %' : 'Location sur devis, caution progressive')
+        ? (dayRate ? 'Pack journalier, caution 25 %' : (customReference?.estimate != null ? 'Tarif journalier dégressif, caution progressive' : 'Location sur devis, caution progressive'))
         : '';
       if (agentRateHidden) agentRateHidden.value = valid && withAgent ? AGENT_DAY_RATE.toFixed(2) : '';
       if (agentChargeHidden) agentChargeHidden.value = valid && withAgent ? agentCharge.toFixed(2) : '';

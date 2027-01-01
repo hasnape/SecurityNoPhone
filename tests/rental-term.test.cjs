@@ -10,8 +10,8 @@ const begin = source.indexOf('  const OFFER_CONFIG = Object.freeze(');
 const end = source.indexOf('  function showElement(', begin);
 assert.ok(begin > 0 && end > begin, 'Source pricing/date functions must be accessible');
 const funcs = vm.runInNewContext(source.slice(begin, end) +
-  '\n({ OFFER_CONFIG, NOTICE_DAYS, EVENT_DEPOSIT_PERCENT, calculateEventDeposit, DEPOSIT_TIERS, calculateDeposit, AGENT_DAY_RATE, MAX_AGENT_HOURS, CUSTOM_EVENT_FLOOR, customRentalReference, calculateAgentCharge, addCalendarDays, franceTodayISO, earliestRequestDate, purchaseUnitPrice, replacementUnitPrice });');
-const { OFFER_CONFIG, NOTICE_DAYS, EVENT_DEPOSIT_PERCENT, calculateEventDeposit, DEPOSIT_TIERS, calculateDeposit, AGENT_DAY_RATE, MAX_AGENT_HOURS, CUSTOM_EVENT_FLOOR, customRentalReference, calculateAgentCharge,
+  '\n({ OFFER_CONFIG, NOTICE_DAYS, EVENT_DEPOSIT_PERCENT, calculateEventDeposit, DEPOSIT_TIERS, calculateDeposit, AGENT_DAY_RATE, MAX_AGENT_HOURS, CUSTOM_EVENT_FLOOR, rentalDurationPercent, customRentalReference, calculateAgentCharge, addCalendarDays, franceTodayISO, earliestRequestDate, purchaseUnitPrice, replacementUnitPrice });');
+const { OFFER_CONFIG, NOTICE_DAYS, EVENT_DEPOSIT_PERCENT, calculateEventDeposit, DEPOSIT_TIERS, calculateDeposit, AGENT_DAY_RATE, MAX_AGENT_HOURS, CUSTOM_EVENT_FLOOR, rentalDurationPercent, customRentalReference, calculateAgentCharge,
         addCalendarDays, franceTodayISO, earliestRequestDate,
         purchaseUnitPrice, replacementUnitPrice } = funcs;
 
@@ -121,7 +121,7 @@ test('custom rentals retain freely selectable quantity and duration and use a co
   assert.match(source, /const valid = quantityOk && datesOk && agentValid/);
 });
 
-test('custom reference uses approved daily grid and quote-only periods', () => {
+test('custom reference uses approved daily grid and degressive additional days', () => {
   assert.deepEqual(Array.from(CUSTOM_EVENT_FLOOR, x => [x.upTo, x.amount]),
     [[49, 69], [97, 109], [182, 189], [303, 299], [484, 449]]);
   for (const [quantity, amount] of [[10, 69], [49, 69], [50, 109],
@@ -130,11 +130,17 @@ test('custom reference uses approved daily grid and quote-only periods', () => {
     assert.equal(customRentalReference(quantity, '2099-01-01', '2099-01-01').estimate,
       amount, quantity + ' pouches one day');
   }
-  assert.equal(customRentalReference(182, '2099-01-01', '2099-01-30').estimate, null);
-  assert.equal(customRentalReference(182, '2099-01-01', '2099-01-31').estimate, null);
-  assert.equal(customRentalReference(182, '2099-01-01', '2099-03-31').estimate, null);
-  assert.equal(customRentalReference(363, '2099-01-01', '2099-03-31').estimate, null);
-  assert.equal(customRentalReference(10, '2099-01-01', '2099-03-31').estimate, null);
+  assert.deepEqual([1,2,3,4,7,8,30,31,90].map(rentalDurationPercent), [100,140,180,200,260,265,375,380,675]);
+  assert.equal(rentalDurationPercent(0), null);
+  assert.equal(rentalDurationPercent(1.5), null);
+  assert.equal(customRentalReference(182, '2099-01-01', '2099-01-02').estimate, 264.6);
+  assert.equal(customRentalReference(182, '2099-01-01', '2099-01-03').estimate, 340.2);
+  assert.equal(customRentalReference(182, '2099-01-01', '2099-01-07').estimate, 491.4);
+  assert.equal(customRentalReference(182, '2099-01-01', '2099-01-30').estimate, 708.75);
+  assert.equal(customRentalReference(182, '2099-01-01', '2099-01-31').estimate, 718.2);
+  assert.equal(customRentalReference(182, '2099-01-01', '2099-03-31').estimate, 1275.75);
+  assert.equal(customRentalReference(363, '2099-01-01', '2099-03-31').estimate, 3030.75);
+  assert.equal(customRentalReference(10, '2099-01-01', '2099-03-31').estimate, 465.75);
 });
 
 test('custom quote-only handling beyond available event benchmark and invalid inputs', () => {

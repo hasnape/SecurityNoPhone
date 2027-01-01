@@ -31,6 +31,7 @@
     <div class="border rounded-4 shadow-sm p-3 p-md-4 bg-white snf-quote">
       <h1 class="text-center mb-2" data-i18n="order_title">Demander un devis</h1>
       <p class="text-muted text-center mb-4" data-i18n="order_intro">Obtenez une estimation sans paiement. Nous vérifions les quantités, les modèles et les dates avant toute réservation.</p>
+      <div class="snf-notice mb-3"><strong data-i18n="pro_includes_details">Plus vous louez longtemps, moins chaque journée supplémentaire vous coûte. Estimation immédiate, sans engagement.</strong><p class="small mb-1 mt-2" data-i18n="custom_rental_pricing_policy">Le premier jour est au tarif du pack ; chaque jour supplémentaire est calculé sur ce tarif de base : jours 2 et 3 à 40 %, jours 4 à 7 à 20 %, dès le jour 8 à 5 %. Prix indicatif avant validation du devis. Au-delà de 484 pochettes, prix sur devis.</p><p class="small mb-0" data-i18n="rental_degressive_example">Exemple : 182 pochettes — 1 jour 189 €, 2 jours 264,60 €, 3 jours 340,20 €, 7 jours 491,40 €, 30 jours 708,75 € (hors caution et options).</p></div>
       <details class="snf-catalog mb-4">
         <summary class="fw-semibold" data-i18n="order_simulator_title">Comparer les forfaits et les tarifs</summary>
         <p class="text-muted mt-3" data-i18n="order_simulator_intro">Choisissez un pack : le tarif de base et la caution indicative s'affichent aussitôt. L'option avec agent coûte 100 € par agent et par journée de 7 heures maximum, hors frais éventuels de déplacement et de logement hors de Lyon. Aucune réservation n'est confirmée ici.</p>
@@ -59,7 +60,7 @@
             </div>
           </div>
         </div>
-        <p class="small mb-0"><a href="suivi.html" data-i18n="nav_tracking">Suivi de commande</a> · <a href="documents/support/grille-offres-2026.pdf?v=20270101-unified-v1" data-i18n="support_prices_pdf_cta">Télécharger la grille commerciale à jour (PDF)</a> <span class="small text-muted d-block mt-2" data-i18n="pdf_deposit_update_notice">Grille à jour avec délais par quantité, tarifs, cautions et conditions de retour.</span></p>
+        <p class="small mb-0"><a href="suivi.html" data-i18n="nav_tracking">Suivi de commande</a> · <a href="documents/support/grille-offres-2026.pdf?v=20270101-degressive-v1" data-i18n="support_prices_pdf_cta">Télécharger la grille commerciale à jour (PDF)</a> <span class="small text-muted d-block mt-2" data-i18n="pdf_deposit_update_notice">Grille à jour avec délais par quantité, tarifs, cautions et conditions de retour.</span></p>
       </details><div class="row gy-4">
         <div class="col-lg-7">
           <form action="https://formspree.io/f/mbgyqblr" method="POST" id="orderForm" data-order-form
@@ -141,7 +142,7 @@
             </div>
             <p class="small text-muted" data-i18n="order_fixed_quantity_note">Les forfaits ont une quantité fixe. Pour la modifier, choisissez une location personnalisée dès 10 pochettes.</p>
             <p class="small text-muted d-none" data-custom-quantity-hint data-i18n="custom_rental_quantity_help">Quantité libre dès 10 pochettes. Choisissez vos dates pour voir le tarif et la caution.</p>
-            <details class="snf-catalog mb-3 d-none" data-custom-pricing-notice><summary data-i18n="tariff_details">Comment est calculé le prix ?</summary><p class="mt-2 mb-0 small" data-i18n="custom_rental_pricing_policy">Pour une journée, le tarif du plus petit pack adapté s’applique jusqu’à 484 pochettes. Pour plusieurs jours ou au-delà de 484 pochettes, prix sur devis uniquement, sans engagement minimum.</p></details>
+            <details class="snf-catalog mb-3 d-none" data-custom-pricing-notice><summary data-i18n="tariff_details">Comment est calculé le prix ?</summary><p class="mt-2 mb-0 small" data-i18n="custom_rental_pricing_policy">Le premier jour est au tarif du pack ; chaque jour supplémentaire est calculé sur ce tarif de base : jours 2 et 3 à 40 %, jours 4 à 7 à 20 %, dès le jour 8 à 5 %. Prix indicatif avant validation du devis. Au-delà de 484 pochettes, prix sur devis.</p></details>
             <div class="snf-notice mb-3">
               <p class="small mb-0" data-i18n="notice_short">Jusqu’à 100 pochettes incluses, comptez 5 jours calendaires minimum selon disponibilité. Au-delà de 100, prévoyez au moins 30 jours calendaires.</p>
               <p id="leadTime" class="fw-semibold mb-0" data-lead-time aria-live="polite"></p>
@@ -311,12 +312,12 @@
             <p class="small" data-i18n="booking_notice">Jusqu’à 100 pochettes incluses, comptez 5 jours calendaires minimum selon disponibilité. Au-delà de 100, prévoyez au moins 30 jours calendaires. Ce délai précède l’événement, le début de la location ou la livraison souhaitée pour un achat. Le devis confirme la disponibilité et le transport.</p>
             <h3 class="h6" data-i18n="event_offers_heading">Location à la journée — particuliers et professionnels</h3>
             <p class="small" data-i18n="event_offers_summary">Mini 49 / 69 € · Essentiel 97 / 109 € · Confort 182 / 189 € · Grand 303 / 299 € · Prestige 484 / 449 €. Sans personnel.</p>
-            <h3 class="h6" data-i18n="pro_offers_heading">Location de plusieurs jours — sur devis</h3>
-            <p class="small" data-i18n="pro_offers_summary">Particuliers et professionnels : durée libre, sans engagement minimum. Pour plusieurs jours, tarif adapté à la quantité, à la durée et à la logistique, confirmé sur devis.</p>
+            <h3 class="h6" data-i18n="pro_offers_heading">Location dégressive — plus longtemps, moins cher par jour</h3>
+            <p class="small" data-i18n="pro_offers_summary">Le premier jour est au tarif du pack ; chaque jour supplémentaire est calculé sur ce tarif de base : jours 2 et 3 à 40 %, jours 4 à 7 à 20 %, dès le jour 8 à 5 %. Prix indicatif avant validation du devis. Au-delà de 484 pochettes, prix sur devis.</p>
             <p class="small text-muted" data-i18n="agent_public_price_notice">Accompagnement avec agent : 100 € TTC par agent pour une journée de 7 heures maximum, en supplément du pack. En dehors de Lyon, frais de déplacement et, si nécessaire, d’hébergement en supplément, sur devis.</p>
             <h3 class="h6" data-i18n="custom_rental_side_title">Location personnalisée — quantité libre</h3>
             <p class="small" data-i18n="custom_rental_side_desc">Dès 10 pochettes, pour une journée ou plus. Agent en option. Les dates, le prix et les modèles sont confirmés au devis.</p>
-            <p class="small text-muted" data-i18n="custom_rental_public_price_logic">Pour une journée, le tarif du plus petit pack adapté s’applique jusqu’à 484 pochettes. Pour plusieurs jours ou au-delà de 484 pochettes, prix sur devis uniquement, sans engagement minimum.</p>
+            <p class="small text-muted" data-i18n="custom_rental_public_price_logic">Le premier jour est au tarif du pack ; chaque jour supplémentaire est calculé sur ce tarif de base : jours 2 et 3 à 40 %, jours 4 à 7 à 20 %, dès le jour 8 à 5 %. Prix indicatif avant validation du devis. Au-delà de 484 pochettes, prix sur devis.</p>
             <h3 class="h6" data-i18n="purchase_offers_heading">Achat définitif — minimum 50</h3>
             <p class="small" data-i18n="purchase_offers_summary">50–99 : 5,90 €/u · 100–299 : 5,50 €/u · 300 et plus : 4,90 €/u. Personnalisation spécifique sur devis.</p>
             <p class="small" data-i18n="offer_delivery_included">Mondial Relay : pour les locations et événements, un envoi standard et un retour final avec étiquette prépayée en Locker ou Point Relais sont prévus si le poids, le volume et la destination le permettent. Pour l'achat, livraison standard du colis confirmé. Toute exception ou expédition supplémentaire est chiffrée avant accord. Retour ou expédition retour sous 48 h après la fin de la location. Aucune pénalité pour un retard imputable au transporteur.</p>
@@ -353,10 +354,10 @@
   <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
   <script>AOS.init();</script>
 
-  <script src="js/translations.js?v=20270101-unified-v1"></script>
+  <script src="js/translations.js?v=20270101-degressive-v1"></script>
 
   <script src="js/main.js?v=20261221-devis-v1"></script>
-  <script src="js/order-form.js?v=20270101-unified-v1"></script>
+  <script src="js/order-form.js?v=20270101-degressive-v1"></script>
   <script src="js/booking-public-api.js?v=20261225-bridge-v1"></script>
   <script src="js/booking-availability.js?v=20261225-booking-v2"></script>
 </body>

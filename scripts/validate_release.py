@@ -166,7 +166,8 @@ rates = {
     'dates_duration': r'end < start',
     'target_date_required': r'targetInput\.required = dated',
     'rental_dates_required': r'endInput\.required = usesRentalDates',
-    'multi_day_quote_only': r'if \(event && reference.days === 1\) reference.estimate = event.amount',
+    'degressive_rental': r'function rentalDurationPercent\(days\)',
+    'degressive_rental_estimate': r'event.amount \* percent / 100',
     'custom_quantity_minimum': r"quantityInput\.min = customRental \? '10'",
     'custom_quantity_validation': r"quantity < 10",
     'custom_duration_no_minimum': r'custom_rental_dates_order',
@@ -213,7 +214,7 @@ custom_rental_test_result = run(['node', '--test', 'tests/custom-rental-ui.test.
 checks.append('Private/business custom rentals: DOM-like simulation, pricing and dates')
 checks.append('Recovered commercial modules: packs, simulation, agent modes and tracking')
 rental_test_result = run(['node', '--test', 'tests/rental-term.test.cjs'])
-checks.append('Unified daily grid, flexible multi-day quote and notice/deposit regression tests')
+checks.append('Unified daily grid, duration discount and notice/deposit regression tests')
 run(['node', '--test', 'tests/booking-availability.test.cjs'])
 checks.append('Booking request model, mixed quantities, event and rental dates')
 run(['node', '--test', 'tests/booking-admin-api.test.cjs'])

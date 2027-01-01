@@ -168,12 +168,12 @@
         </div>
         <div class="border rounded-4 p-4 mt-5 bg-light">
           <h2 class="h4" data-i18n="custom_rental_section_title">Location personnalisée dès 10 pochettes, durée libre</h2>
-          <p data-i18n="custom_rental_section_intro">Particuliers et professionnels : choisissez dès 10 pochettes et vos dates librement. Même grille à la journée pour tous ; plusieurs jours sur devis, sans engagement minimum.</p>
+          <p data-i18n="custom_rental_section_intro">Même grille pour tous dès 10 pochettes, dates libres, estimation immédiate jusqu’à 484 pochettes. Aucun engagement minimum.</p>
           <div class="d-flex flex-wrap gap-3">
             <a class="btn btn-primary" href="commande.html#location_particulier" data-i18n="custom_rental_private_cta">Location personnalisée particulier</a>
             <a class="btn btn-outline-primary" href="commande.html#location_pro" data-i18n="custom_rental_pro_cta">Location personnalisée professionnel</a>
           </div>
-          <p class="small text-muted mt-3 mb-0" data-i18n="custom_rental_public_notice">Pour une journée, le tarif du plus petit pack adapté s’applique jusqu’à 484 pochettes. Pour plusieurs jours ou au-delà de 484 pochettes, prix sur devis uniquement, sans engagement minimum. Jusqu’à 100 pochettes incluses, comptez 5 jours calendaires minimum selon disponibilité. Au-delà de 100, prévoyez au moins 30 jours calendaires.</p>
+          <p class="small text-muted mt-3 mb-0" data-i18n="custom_rental_public_notice">Le premier jour est au tarif du pack ; chaque jour supplémentaire est calculé sur ce tarif de base : jours 2 et 3 à 40 %, jours 4 à 7 à 20 %, dès le jour 8 à 5 %. Prix indicatif avant validation du devis. Au-delà de 484 pochettes, prix sur devis. Jusqu’à 100 pochettes incluses, comptez 5 jours calendaires minimum selon disponibilité. Au-delà de 100, prévoyez au moins 30 jours calendaires.</p>
         </div>
         <div class="mt-5">
           <h2 class="h4" data-i18n="pricing_title">Offres et tarifs SecurityNoPhone</h2>
@@ -206,9 +206,11 @@
             </tr>
       </tbody>
     </table></div>
-    <h3 class="h4 mb-2" data-i18n="pro_offers_heading">Location de plusieurs jours — sur devis</h3>
-    <p data-i18n="pro_includes_details">Particuliers et professionnels : durée libre, sans engagement minimum. Pour plusieurs jours, tarif adapté à la quantité, à la durée et à la logistique, confirmé sur devis.</p>
-    <p><a class="btn btn-outline-primary" href="commande.html#location_pro" data-i18n="custom_rental_pro_cta">Créer une demande pro</a></p>
+    <h3 class="h4 mb-2" data-i18n="pro_offers_heading">Location dégressive — plus longtemps, moins cher par jour</h3>
+    <p data-i18n="pro_includes_details">Plus vous louez longtemps, moins chaque journée supplémentaire vous coûte. Estimation immédiate, sans engagement.</p>
+    <p data-i18n="custom_rental_pricing_policy">Le premier jour est au tarif du pack ; chaque jour supplémentaire est calculé sur ce tarif de base : jours 2 et 3 à 40 %, jours 4 à 7 à 20 %, dès le jour 8 à 5 %. Prix indicatif avant validation du devis. Au-delà de 484 pochettes, prix sur devis.</p>
+    <p class="small text-muted" data-i18n="rental_degressive_example">Exemple : 182 pochettes — 1 jour 189 €, 2 jours 264,60 €, 3 jours 340,20 €, 7 jours 491,40 €, 30 jours 708,75 € (hors caution et options).</p>
+    <p class="d-flex flex-wrap gap-2"><a class="btn btn-outline-primary" href="commande.html#location_particulier" data-i18n="custom_rental_private_cta">Personnaliser ma location</a><a class="btn btn-outline-primary" href="commande.html#location_pro" data-i18n="custom_rental_pro_cta">Créer une demande pro</a></p>
     <h3 class="h4 mb-2" data-i18n="purchase_offers_heading">Vente définitive — minimum 50 pochettes</h3>
     <p data-i18n="purchase_includes_details">Pochettes vendues définitivement au client. Personnalisation avancée et éventuelles prestations particulières confirmées au devis. Livraison standard Mondial Relay selon compatibilité des colis.</p>
     <div class="table-responsive mb-4"><table class="table table-bordered align-middle">
@@ -317,7 +319,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
   <script>AOS.init({ once: true });</script>
-  <script src="js/translations.js?v=20270101-unified-v1"></script>
+  <script src="js/translations.js?v=20270101-degressive-v1"></script>
   <script src="js/main.js?v=20261221-devis-v1"></script>
 </body>
 </html>

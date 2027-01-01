@@ -92,7 +92,7 @@ function boot(hash = '#location_particulier') {
   return { fields, form, trigger, set };
 }
 
-test('private customer chooses 37 pouches for a multi-day quote', () => {
+test('private customer chooses 37 pouches for a degressive estimate', () => {
   const { fields: f, trigger, set } = boot();
   assert.equal(f['#offerType'].value, 'location_particulier');
   assert.equal(f['#quantity'].readOnly, false);
@@ -104,26 +104,26 @@ test('private customer chooses 37 pouches for a multi-day quote', () => {
   set('#quantity', '37'); trigger('#quantity');
   assert.equal(f['#quantity'].validationMessage, '');
   assert.equal(f['[data-caution-value]'].value, '55.50');
-  assert.equal(f['[data-total-value]'].value, '');
-  assert.equal(f['[data-payable-estimate-group]'].classList.contains('d-none'), true);
-  assert.match(f['[data-total-display]'].textContent, /sur devis/i);
-  assert.match(f['[data-pricing-method-value]'].value, /Location sur devis/);
+  assert.equal(f['[data-total-value]'].value, '465.75');
+  assert.equal(f['[data-payable-estimate-group]'].classList.contains('d-none'), false);
+  assert.match(f['[data-total-display]'].textContent, /465,75/);
+  assert.match(f['[data-pricing-method-value]'].value, /Tarif journalier dégressif/);
 });
 
-test('custom rental agent fee is known but base price remains quote-only', () => {
+test('custom rental agent fee adds to discounted base while deposit stays separate', () => {
   const { fields: f, trigger, set } = boot();
   set('#quantity', '37'); trigger('#quantity');
   set('[data-rental-mode]', 'avec'); trigger('[data-rental-mode]', 'change');
   assert.equal(f['[data-agent-charge-value]'].value, '600.00');
   assert.equal(f['[data-caution-value]'].value, '55.50');
-  assert.equal(f['[data-total-value]'].value, '');
-  assert.equal(f['[data-payable-estimate-group]'].classList.contains('d-none'), true);
+  assert.equal(f['[data-total-value]'].value, '1065.75');
+  assert.equal(f['[data-payable-estimate-group]'].classList.contains('d-none'), false);
   set('[data-agent-zone]', 'hors_lyon'); trigger('[data-agent-zone]', 'change');
   assert.match(f['[data-agent-extras-value]'].value, /Déplacement en supplément/);
   set('[data-rental-mode]', 'sans'); trigger('[data-rental-mode]', 'change');
   assert.equal(f['[data-agent-charge-value]'].value, '');
   assert.equal(f['[data-agent-extras-value]'].value, '');
-  assert.equal(f['[data-total-value]'].value, '');
+  assert.equal(f['[data-total-value]'].value, '465.75');
 });
 
 test('professional custom rental allows short and one-day bookings with 10+ pouches', () => {
@@ -134,20 +134,20 @@ test('professional custom rental allows short and one-day bookings with 10+ pouc
   assert.equal(f['[data-requested-date]'].required, false);
   set('#quantity', '182'); trigger('#quantity');
   assert.equal(f['[data-caution-value]'].value, '247.25');
-  assert.equal(f['[data-total-value]'].value, '');
+  assert.equal(f['[data-total-value]'].value, '1275.75');
   set('[data-end-date]', '2099-01-01'); trigger('[data-end-date]', 'change');
   assert.equal(f['[data-end-date]'].validationMessage, '');
   assert.equal(f['[data-total-value]'].value, '189.00');
   assert.equal(f['[data-end-date]'].min, '2099-01-01');
   set('[data-end-date]', '2099-01-02'); trigger('[data-end-date]', 'change');
   assert.equal(f['[data-end-date]'].validationMessage, '');
-  assert.equal(f['[data-total-value]'].value, '');
+  assert.equal(f['[data-total-value]'].value, '264.60');
   set('[data-end-date]', '2098-12-31'); trigger('[data-end-date]', 'change');
   assert.notEqual(f['[data-end-date]'].validationMessage, '');
   assert.equal(f['[data-total-value]'].value, '');
   set('[data-end-date]', '2099-03-31'); trigger('[data-end-date]', 'change');
   assert.equal(f['[data-end-date]'].validationMessage, '');
-  assert.equal(f['[data-total-value]'].value, '');
+  assert.equal(f['[data-total-value]'].value, '1275.75');
 });
 
 test('existing fixed packs and minimum purchase quantity stay unchanged', () => {
@@ -180,7 +180,7 @@ test('both custom profiles enforce 10 whole pouches and accept exactly 10', () =
     assert.equal(f['#quantity'].value, '10');
     assert.equal(f['#quantity'].min, '10');
     assert.equal(f['[data-caution-value]'].value, '15.00');
-    assert.equal(f['[data-total-value]'].value, '');
+    assert.equal(f['[data-total-value]'].value, '465.75');
     set('#quantity', '9'); trigger('#quantity');
     assert.notEqual(f['#quantity'].validationMessage, '');
     assert.equal(f['[data-caution-value]'].value, '');
@@ -188,7 +188,7 @@ test('both custom profiles enforce 10 whole pouches and accept exactly 10', () =
     set('#quantity', '10'); trigger('#quantity');
     assert.equal(f['#quantity'].validationMessage, '');
     assert.equal(f['[data-caution-value]'].value, '15.00');
-    assert.equal(f['[data-total-value]'].value, '');
+    assert.equal(f['[data-total-value]'].value, '465.75');
     set('#quantity', '10.5'); trigger('#quantity');
     assert.notEqual(f['#quantity'].validationMessage, '');
   }
@@ -232,14 +232,21 @@ test('custom pricing uses the same daily package for everyone', () => {
   }
 });
 
-test('all multi-day requests leave the rental total unpriced', () => {
-  const { fields: f, trigger, set } = boot('#location_pro');
-  set('#quantity', '182'); trigger('#quantity');
-  for (const date of ['2099-01-02','2099-01-30','2099-01-31','2099-03-31']) {
-    set('[data-end-date]', date); trigger('[data-end-date]', 'change');
-    assert.equal(f['[data-total-value]'].value, '');
+test('all multi-day requests within daily grid receive a degressive estimate', () => {
+  for (const profile of ['#location_particulier','#location_pro']) {
+    const { fields: f, trigger, set } = boot(profile);
+    set('#quantity', '182'); trigger('#quantity');
+    for (const [date, price] of [['2099-01-02','264.60'],['2099-01-03','340.20'],['2099-01-07','491.40'],['2099-01-30','708.75'],['2099-01-31','718.20'],['2099-03-31','1275.75']]) {
+      set('[data-end-date]', date); trigger('[data-end-date]', 'change');
+      assert.equal(f['[data-total-value]'].value, price);
+      assert.equal(f['[data-caution-value]'].value, '247.25');
+      assert.match(f['[data-total-display]'].textContent, /dégressive/i);
+      assert.equal(f['[data-payable-estimate-group]'].classList.contains('d-none'), false);
+    }
+    set('[data-rental-mode]','avec');trigger('[data-rental-mode]','change');
+    assert.equal(f['[data-total-value]'].value, '1875.75');
     assert.equal(f['[data-caution-value]'].value, '247.25');
-    assert.match(f['[data-total-display]'].textContent, /sur devis/i);
+    assert.match(f['[data-payable-estimate-amount]'].textContent, /2.?123,00/);
   }
 });
 
@@ -305,7 +312,7 @@ test('the displayed amount to plan is indicative and preserves unpriced custom v
   assert.equal(f['[data-payable-estimate-group]'].classList.contains('d-none'), true);
   set('#quantity', '182'); trigger('#quantity');
   assert.equal(f['[data-caution-value]'].value, '247.25');
-  assert.equal(f['[data-payable-estimate-group]'].classList.contains('d-none'), true);
+  assert.equal(f['[data-payable-estimate-group]'].classList.contains('d-none'), false);
 });
 
 test('notice switches at 101, including mixed models and changes after date input', () => {
