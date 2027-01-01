@@ -93,7 +93,7 @@ def frame(canvas, doc):
     canvas.setFont('SNF', 7)
     canvas.setFillColor(INK)
     canvas.drawString(18 * mm, 13 * mm, 'securitynophone.com | snophone.info@gmail.com | +33 7 45 20 13 10')
-    canvas.drawRightString(W - 18 * mm, 8 * mm, ('21/12/2026' if doc.title in ('Fiche de retour matériel', 'Grille des offres SecurityNoPhone 2026', 'Étiquette de contact', 'Guide de formation des équipes') else '18/11/2026') + ' | ' + str(doc.page))
+    canvas.drawRightString(W - 18 * mm, 8 * mm, ('01/01/2027' if doc.title in ('Fiche de retour matériel', 'Grille des offres SecurityNoPhone 2026', 'Bon de livraison et retour', 'Guide de formation des équipes') else ('21/12/2026' if doc.title == 'Étiquette de contact' else '18/11/2026')) + ' | ' + str(doc.page))
 
 
 def build(filename, title, story):
@@ -120,12 +120,12 @@ build('fiche-retour-materiel.pdf', 'Fiche de retour matériel', [
              '........................................................................................................................'),
     *section('Caution remboursable - selon le type de location'),
     p('<b>Location à la journée jusqu’à 484 pochettes, même sur mesure</b> · 25 % du prix de location hors agents et suppléments. Mini 17,25 €, Essentiel 27,25 €, Confort 47,25 €, Grand 74,75 €, Prestige 112,25 €.', SMALL),
-    p('<b>Packs Pro et autres locations sur mesure</b> · barème par tranches ci-dessous. Aucune caution sur les achats.', SMALL),
+    p('<b>Autres locations</b> · barème par tranches ci-dessous. Aucune caution sur les achats.', SMALL),
     table(['Rang des pochettes', 'Caution par pochette dans cette tranche'],
           [['1re à 49e', '1,50 €'], ['50e à 99e', '1,40 €'],
            ['100e à 299e', '1,25 €'], ['À partir de la 300e', '1,10 €']],
           [.52, .48]),
-    p('Chaque taux s’applique uniquement à sa tranche. Pour 182 pochettes en pack Pro, la caution est de <b>247,25 €</b>. Restitution après inventaire, déduction faite des retenues justifiées. En cas de perte ou dommage imputable au client, le prix de vente unitaire du lot s’applique (5,90 €, 5,50 € ou 4,90 €). Usure normale exclue. Toute retenue est déduite du remplacement, sans double facturation.', SMALL),
+    p('Chaque taux s’applique uniquement à sa tranche. Pour 182 pochettes en location de plusieurs jours, la caution est de <b>247,25 €</b>. Restitution après inventaire, déduction faite des retenues justifiées. En cas de perte ou dommage imputable au client, le prix de vente unitaire du lot s’applique (5,90 €, 5,50 € ou 4,90 €). Usure normale exclue. Toute retenue est déduite du remplacement, sans double facturation.', SMALL),
     Spacer(1, 8 * mm), fields(['Signature client / date', 'Responsable du contrôle'])])
 
 build('bon-livraison-retour.pdf', 'Bon de livraison et retour', [
@@ -137,7 +137,7 @@ build('bon-livraison-retour.pdf', 'Bon de livraison et retour', [
     *section('Retour du matériel',
              '1. Compter les pochettes et les aimants ; joindre la fiche de retour.',
              '2. Emballer le matériel et protéger les mécanismes de fermeture.',
-             '3. Utiliser l étiquette de retour prépayée Mondial Relay si le colis est compatible.',
+             '3. Déposer le colis sous 48 h après la fin de la location. Utiliser l étiquette de retour prépayée Mondial Relay si le colis est compatible.',
              '4. Déposer en Locker ou Point Relais adapté ; conserver la preuve de dépôt et signaler les écarts au service.'),
     fields(['Suivi Mondial Relay aller / retour', 'Point Relais / Locker de retour']),
     p('<b>Important :</b> ce bon est une fiche d’inventaire, pas une étiquette '
@@ -238,7 +238,7 @@ build('guide-formation-equipes.pdf', 'Guide de formation des équipes', [
              'Ouvrir les pochettes et vérifier que chaque participant reprend son téléphone.',
              'Collecter, compter et contrôler les pochettes et aimants.',
              'Noter les manques ou dommages sur la fiche de retour, puis faire valider le constat.',
-             'Organiser l’emballage et le retour avec l’étiquette prépayée Mondial Relay si compatible. Conserver le justificatif de dépôt.'),
+             'Organiser l’emballage et expédier le retour sous 48 h après la fin de la location avec l’étiquette prépayée Mondial Relay si compatible. Conserver le justificatif de dépôt.'),
     *section('Contrôles de fin',
              '[  ] Téléphones récupérés par les participants',
              '[  ] Pochettes comptées et état relevé',
@@ -256,19 +256,16 @@ build('grille-offres-2026.pdf', 'Grille des offres SecurityNoPhone 2026', [
     p('Offres et tarifs', TITLE),
     p(NOTICE),
     p('Le délai précède l’événement, le début de location ou la livraison souhaitée pour un achat. Le devis confirme les dates, les modèles et le transport. Tarifs TTC indicatifs. Aucune réservation automatique.', SMALL),
-    *section('1. Événements ponctuels - une journée'),
+    *section('1. Location à la journée - particuliers et professionnels'),
     table(['Pack', 'Pochettes', 'Prix TTC', 'Caution (25 %)'],
           [['Mini','49','69 €','17,25 €'], ['Essentiel','97','109 €','27,25 €'],
            ['Confort','182','189 €','47,25 €'], ['Grand événement','303','299 €','74,75 €'],
            ['Prestige','484','449 €','112,25 €']], [.28,.18,.23,.31]),
-    *section('2. Packs Pro standards - trois mois minimum'),
-    table(['Pack', 'Pochettes', 'Mensualité TTC', 'Référence 3 mois'],
-          [['Éducation','92','69 €','207 €'], ['Starter','182','119 €','357 €'],
-           ['Business','363','229 €','687 €'], ['Entreprise','605','349 €','1 047 €']],
-          [.33,.17,.24,.26]),
+    *section('2. Tarifs dégressifs selon la durée',
+             'Même grille pour tous, sans engagement minimum. 1er jour : tarif du pack. Jours 2 et 3 : 40 % du tarif initial chacun ; jours 4 à 7 : 20 % chacun ; dès le 8e jour : 5 % chacun. Exemple pour 182 pochettes : 1 j 189 €, 2 j 264,60 €, 3 j 340,20 €, 7 j 491,40 €, 30 j 708,75 € (hors caution et options).'),
     *section('3. Location sur mesure dès 10 pochettes, durée libre',
              '<b>Une journée.</b> Jusqu’à 484 pochettes, le tarif et la caution du plus petit pack couvrant le besoin s’appliquent, pour les particuliers comme pour les professionnels.',
-             '<b>Plusieurs jours.</b> Retenir le plus élevé entre le tarif de ce pack et le cumul des périodes de 30 jours commencées (10 à 92 pochettes · 69 €, 93 à 182 · 119 €, 183 à 363 · 229 €, 364 à 605 · 349 €). Au-delà de 484 pochettes, prix sur devis uniquement.'),
+             '<b>Au-delà de 484 pochettes.</b> Premier jour : 449 € + 0,93 € par pochette supplémentaire, sans plafond commercial. Exemple : 1 000 pochettes, 928,88 € pour un jour. Même dégressivité ensuite. Estimation immédiate ; le devis confirme stock et logistique.'),
     *section('4. Vente définitive - dès 50 pochettes'),
     table(['Quantité achetée', 'Prix unitaire TTC'],
           [['50-99','5,90 €'], ['100-299','5,50 €'], ['300 et plus','4,90 €']],
@@ -276,14 +273,14 @@ build('grille-offres-2026.pdf', 'Grille des offres SecurityNoPhone 2026', [
     PageBreak(),
     p('Caution, logistique et conditions', TITLE),
     p('Pour une journée jusqu’à 484 pochettes, y compris sur mesure, la caution correspond à <b>25 %</b> du prix de location hors agent et suppléments. Aucune caution pour un achat.'),
-    *section('5. Caution par tranches pour les packs Pro et les autres locations sur mesure'),
+    *section('5. Caution par tranches pour les autres locations'),
     table(['Rang des pochettes mises à disposition', 'Taux marginal'],
           [['1re à 49e','1,50 € / pochette'],
            ['50e à 99e','1,40 € / pochette'],
            ['100e à 299e','1,25 € / pochette'],
            ['À partir de la 300e','1,10 € / pochette']],
           [.55,.45]),
-    p('Chaque taux s’applique seulement à sa tranche. Exemple pour 182 pochettes en formule Pro · 247,25 €. Pour une journée en pack Confort · 47,25 € (25 % de 189 €).', SMALL),
+    p('Chaque taux s’applique seulement à sa tranche. Exemple pour 182 pochettes en location de plusieurs jours · 247,25 €. Pour une journée en pack Confort · 47,25 € (25 % de 189 €).', SMALL),
     *section('6. Restitution, perte et remplacement',
              'Caution distincte du prix de location, remboursable après inventaire, '
              'sous réserve de déductions justifiées. Usure normale non facturée. '
@@ -298,7 +295,7 @@ build('grille-offres-2026.pdf', 'Grille des offres SecurityNoPhone 2026', [
              'Pour les locations, livraison standard et retour prépayé Mondial Relay '
              'si dimensions, poids et Point Relais/Locker compatibles. '
              'Colis exceptionnels ou multiples chiffrés au devis. '
-             'Achat : livraison standard selon le colis confirmé.'),
+             'Retour à expédier sous 48 h après utilisation ; les retards imputables au transporteur ne sont pas facturés. Achat : livraison standard selon le colis confirmé.'),
     *section('9. Modèles et disponibilité',
              'Avec fenêtre, l’écran reste accessible et l’image de la caméra avant est floutée. Sans fenêtre, l’écran reste inaccessible dans la pochette fermée. Pour un lot mixte, détaillez les deux quantités. Le délai dépend du total. La disponibilité se vérifie pour chaque modèle.',
              'Exemple de demande · 90 avec fenêtre et 10 sans fenêtre donnent un total de 100 pochettes. Prévoir au minimum 5 jours calendaires, sous réserve de disponibilité. Dès 101, prévoir 30 jours minimum.'),

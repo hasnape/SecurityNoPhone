@@ -133,8 +133,7 @@ for filename, form_id in [('suivi.html', 'trackingForm'), ('index_es.html', 'con
         errors.append(f'{filename}: dedicated Formspree transport contract changed')
 checks.append('Dedicated Formspree endpoint for order, tracking and legacy contact forms')
 for value in ['event_mini', 'event_essentiel', 'event_confort', 'event_grand',
-              'event_prestige', 'pro_education', 'pro_starter', 'pro_business',
-              'pro_entreprise', 'location_particulier', 'location_pro', 'achat', 'special_event']:
+              'event_prestige', 'location_particulier', 'location_pro', 'achat', 'special_event']:
     if f'value="{value}"' not in order:
         errors.append('Offer missing: ' + value)
 
@@ -149,8 +148,9 @@ calculator = (ROOT / 'js/order-form.js').read_text()
 rates = {
     'event_mini': r"event_mini:\s*\{\s*type:\s*'event',\s*quantity:\s*49,\s*price:\s*69\s*\}",
     'event_prestige': r"event_prestige:\s*\{\s*type:\s*'event',\s*quantity:\s*484,\s*price:\s*449\s*\}",
-    'pro_education': r"pro_education:\s*\{\s*type:\s*'professional',\s*quantity:\s*92,\s*monthlyPrice:\s*69,\s*minMonths:\s*3\s*\}",
-    'pro_entreprise': r"pro_entreprise:\s*\{\s*type:\s*'professional',\s*quantity:\s*605,\s*monthlyPrice:\s*349,\s*minMonths:\s*3\s*\}",
+    'event_essentiel': r"event_essentiel:\s*\{\s*type:\s*'event',\s*quantity:\s*97,\s*price:\s*109\s*\}",
+    'event_confort': r"event_confort:\s*\{\s*type:\s*'event',\s*quantity:\s*182,\s*price:\s*189\s*\}",
+    'event_grand': r"event_grand:\s*\{\s*type:\s*'event',\s*quantity:\s*303,\s*price:\s*299\s*\}",
     'purchase_minimum': r"achat:\s*\{\s*type:\s*'purchase',\s*minQuantity:\s*50\s*\}",
     'short_notice': r'const SHORT_NOTICE_DAYS = 5;',
     'quantity_limit': r'const SHORT_NOTICE_LIMIT = 100;',
@@ -163,20 +163,23 @@ rates = {
     'deposit_300_plus': r'upTo: Infinity, cents: 110',
     'purchase_tiers': r'function purchaseUnitPrice\(quantity\)',
     'dates_start': r'function earliestRequestDate\(quantity\)',
-    'dates_duration': r'function minimumRentalEndDate\(startValue\)',
+    'dates_duration': r'end < start',
     'target_date_required': r'targetInput\.required = dated',
     'rental_dates_required': r'endInput\.required = usesRentalDates',
-    'fixed_three_month_condition': r'if \(standardPro\):?',
+    'degressive_rental': r'function rentalDurationPercent\(days\)',
+    'extended_volume_rate': r'const EXTRA_POUCH_CENTS = 93;',
+    'degressive_rental_estimate': r'baseCents \* percent',
     'custom_quantity_minimum': r"quantityInput\.min = customRental \? '10'",
     'custom_quantity_validation': r"quantity < 10",
     'custom_duration_no_minimum': r'custom_rental_dates_order',
-    'custom_pro_reference': r'CUSTOM_PRO_REFERENCE = Object\.freeze',
+    'quote_only_total': r'const pricedSubtotal = total !== null',
     'custom_event_floor': r'CUSTOM_EVENT_FLOOR = Object\.freeze',
-    'custom_billing_blocks': r'CUSTOM_BILLING_DAYS = 30',
     'custom_reference_calculation': r'function customRentalReference\(quantity, startISO, endISO\)',
 
     'custom_rental_dates_visible': r'showElement\(rentalGroup, usesRentalDates\)',
 }
+if 'monthlyPrice' in calculator or 'minMonths' in calculator:
+    errors.append('Retired monthly pricing must not return')
 for label, pattern in rates.items():
     if not re.search(pattern, calculator):
         errors.append('Pricing baseline changed: ' + label)
@@ -212,7 +215,7 @@ custom_rental_test_result = run(['node', '--test', 'tests/custom-rental-ui.test.
 checks.append('Private/business custom rentals: DOM-like simulation, pricing and dates')
 checks.append('Recovered commercial modules: packs, simulation, agent modes and tracking')
 rental_test_result = run(['node', '--test', 'tests/rental-term.test.cjs'])
-checks.append('Three-month fixed professional minimum, flexible custom periods and quote-only regression tests')
+checks.append('Unified daily grid, duration discount and notice/deposit regression tests')
 run(['node', '--test', 'tests/booking-availability.test.cjs'])
 checks.append('Booking request model, mixed quantities, event and rental dates')
 run(['node', '--test', 'tests/booking-admin-api.test.cjs'])

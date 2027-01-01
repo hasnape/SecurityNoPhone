@@ -10,10 +10,10 @@ const begin = source.indexOf('  const OFFER_CONFIG = Object.freeze(');
 const end = source.indexOf('  function showElement(', begin);
 assert.ok(begin > 0 && end > begin, 'Source pricing/date functions must be accessible');
 const funcs = vm.runInNewContext(source.slice(begin, end) +
-  '\n({ OFFER_CONFIG, NOTICE_DAYS, EVENT_DEPOSIT_PERCENT, calculateEventDeposit, DEPOSIT_TIERS, calculateDeposit, AGENT_DAY_RATE, MAX_AGENT_HOURS, CUSTOM_PRO_REFERENCE, CUSTOM_EVENT_FLOOR, CUSTOM_BILLING_DAYS, customRentalReference, calculateAgentCharge, addCalendarDays, franceTodayISO, earliestRequestDate, minimumRentalEndDate, purchaseUnitPrice, replacementUnitPrice });');
-const { OFFER_CONFIG, NOTICE_DAYS, EVENT_DEPOSIT_PERCENT, calculateEventDeposit, DEPOSIT_TIERS, calculateDeposit, AGENT_DAY_RATE, MAX_AGENT_HOURS, CUSTOM_PRO_REFERENCE, CUSTOM_EVENT_FLOOR, CUSTOM_BILLING_DAYS, customRentalReference, calculateAgentCharge,
+  '\n({ OFFER_CONFIG, NOTICE_DAYS, EVENT_DEPOSIT_PERCENT, calculateEventDeposit, DEPOSIT_TIERS, calculateDeposit, AGENT_DAY_RATE, MAX_AGENT_HOURS, CUSTOM_EVENT_FLOOR, rentalDurationPercent, customRentalReference, calculateAgentCharge, addCalendarDays, franceTodayISO, earliestRequestDate, purchaseUnitPrice, replacementUnitPrice });');
+const { OFFER_CONFIG, NOTICE_DAYS, EVENT_DEPOSIT_PERCENT, calculateEventDeposit, DEPOSIT_TIERS, calculateDeposit, AGENT_DAY_RATE, MAX_AGENT_HOURS, CUSTOM_EVENT_FLOOR, rentalDurationPercent, customRentalReference, calculateAgentCharge,
         addCalendarDays, franceTodayISO, earliestRequestDate,
-        minimumRentalEndDate, purchaseUnitPrice, replacementUnitPrice } = funcs;
+        purchaseUnitPrice, replacementUnitPrice } = funcs;
 
 test('Calendar notice depends on quantity from the Paris date', () => {
   assert.equal(NOTICE_DAYS, 30);
@@ -30,11 +30,6 @@ test('invalid dates and day-month rollover are handled', () => {
     assert.equal(addCalendarDays(input, 30), null);
   }
 });
-test('three full calendar months for professional contract (return included)', () => {
-  assert.equal(minimumRentalEndDate('2026-11-18'), '2027-02-17');
-  assert.equal(minimumRentalEndDate('2027-01-31'), '2027-04-29');
-  assert.equal(minimumRentalEndDate('2027-02-01'), '2027-04-30');
-});
 test('approved event prices and quantities cannot drift', () => {
   const expected = [
     ['event_mini', 49, 69], ['event_essentiel', 97, 109],
@@ -47,17 +42,9 @@ test('approved event prices and quantities cannot drift', () => {
     assert.equal(OFFER_CONFIG[key].price, price);
   });
 });
-test('approved professional monthly prices/quantities and minimum commitment', () => {
-  const expected = [
-    ['pro_education', 92, 69], ['pro_starter', 182, 119],
-    ['pro_business', 363, 229], ['pro_entreprise', 605, 349]
-  ];
-  expected.forEach(([key, quantity, price]) => {
-    assert.equal(OFFER_CONFIG[key].type, 'professional');
-    assert.equal(OFFER_CONFIG[key].quantity, quantity);
-    assert.equal(OFFER_CONFIG[key].monthlyPrice, price);
-    assert.equal(OFFER_CONFIG[key].minMonths, 3);
-  });
+test('retired professional monthly packages are absent from the offer configuration', () => {
+  for (const key of ['pro_education','pro_starter','pro_business','pro_entreprise']) assert.equal(OFFER_CONFIG[key], undefined);
+  assert.doesNotMatch(source, /monthlyPrice|minMonths/);
 });
 test('fixed event deposit is 25% of pack rental price', () => {
   assert.equal(EVENT_DEPOSIT_PERCENT, 25);
@@ -115,7 +102,7 @@ test('agent price is EUR 100 incl. VAT per person and on-site day, up to 7 hours
   assert.match(source, /Déplacement en supplément, logement si nécessaire/);
 });
 
-test('custom rentals retain freely selectable quantity and duration and use indicative Pro rates', () => {
+test('custom rentals retain freely selectable quantity and duration and use a common daily grid', () => {
   assert.equal(OFFER_CONFIG.location_particulier.type, 'custom_event');
   assert.equal(OFFER_CONFIG.location_pro.type, 'custom_professional');
   assert.equal(OFFER_CONFIG.location_particulier.quantity, undefined);
@@ -123,24 +110,18 @@ test('custom rentals retain freely selectable quantity and duration and use indi
   assert.equal(OFFER_CONFIG.location_particulier.price, undefined);
   assert.equal(OFFER_CONFIG.location_pro.monthlyPrice, undefined);
   assert.match(source, /const customRental = offer\?\.type === 'custom_event' \|\| offer\?\.type === 'custom_professional'/);
-  assert.match(source, /const professional = offer\?\.type === 'professional';/);
-  assert.match(source, /const usesRentalDates = professional \|\| customRental/);
+  assert.match(source, /const usesRentalDates = customRental/);
   assert.match(source, /quantityInput\.min = customRental \? '10'/);
   assert.match(source, /customRental && quantityInput\) quantityInput\.value = '10'/);
-  assert.match(source, /if \(standardPro\) \{/);
   assert.match(source, /custom_rental_dates_order/);
-  assert.match(source, /const caution = awaitingDates \? null : eventRate\s*\? calculateEventDeposit\(dayRate \? customReference\.estimate : offer\.price\)\s*:\s*\(professional \|\| customRental \? calculateDeposit\(quantity\) : 0\)/);
+  assert.match(source, /const caution = awaitingDates \? null : eventRate\s*\? calculateEventDeposit\(dayRate \? customReference\.estimate : offer\.price\)\s*:\s*\(customRental \? calculateDeposit\(quantity\) : 0\)/);
   assert.match(source, /function customRentalReference\(quantity, startISO, endISO\)/);
-  assert.match(source, /custom_rental_pro_estimate/);
   assert.match(source, /custom_rental_price_pending/);
   assert.match(source, /const pricedSubtotal = total !== null/);
   assert.match(source, /const valid = quantityOk && datesOk && agentValid/);
 });
 
-test('custom reference uses approved professional tiers and event floors', () => {
-  assert.equal(CUSTOM_BILLING_DAYS, 30);
-  assert.deepEqual(Array.from(CUSTOM_PRO_REFERENCE, x => [x.upTo, x.monthly]),
-    [[92, 69], [182, 119], [363, 229], [605, 349]]);
+test('custom reference uses approved daily grid and degressive additional days', () => {
   assert.deepEqual(Array.from(CUSTOM_EVENT_FLOOR, x => [x.upTo, x.amount]),
     [[49, 69], [97, 109], [182, 189], [303, 299], [484, 449]]);
   for (const [quantity, amount] of [[10, 69], [49, 69], [50, 109],
@@ -149,20 +130,31 @@ test('custom reference uses approved professional tiers and event floors', () =>
     assert.equal(customRentalReference(quantity, '2099-01-01', '2099-01-01').estimate,
       amount, quantity + ' pouches one day');
   }
-  assert.equal(customRentalReference(182, '2099-01-01', '2099-01-30').estimate, 189);
-  assert.equal(customRentalReference(182, '2099-01-01', '2099-01-31').estimate, 238);
-  assert.equal(customRentalReference(182, '2099-01-01', '2099-03-31').estimate, 357);
-  assert.equal(customRentalReference(363, '2099-01-01', '2099-03-31').estimate, 687);
-  assert.equal(customRentalReference(10, '2099-01-01', '2099-03-31').estimate, 207);
+  assert.deepEqual([1,2,3,4,7,8,30,31,90].map(rentalDurationPercent), [100,140,180,200,260,265,375,380,675]);
+  assert.equal(rentalDurationPercent(0), null);
+  assert.equal(rentalDurationPercent(1.5), null);
+  assert.equal(customRentalReference(182, '2099-01-01', '2099-01-02').estimate, 264.6);
+  assert.equal(customRentalReference(182, '2099-01-01', '2099-01-03').estimate, 340.2);
+  assert.equal(customRentalReference(182, '2099-01-01', '2099-01-07').estimate, 491.4);
+  assert.equal(customRentalReference(182, '2099-01-01', '2099-01-30').estimate, 708.75);
+  assert.equal(customRentalReference(182, '2099-01-01', '2099-01-31').estimate, 718.2);
+  assert.equal(customRentalReference(182, '2099-01-01', '2099-03-31').estimate, 1275.75);
+  assert.equal(customRentalReference(363, '2099-01-01', '2099-03-31').estimate, 3030.75);
+  assert.equal(customRentalReference(10, '2099-01-01', '2099-03-31').estimate, 465.75);
 });
 
-test('custom quote-only handling beyond available event benchmark and invalid inputs', () => {
+test('large volumes use the extended daily rate and invalid inputs remain unpriced', () => {
   assert.equal(customRentalReference(9, '2099-01-01', '2099-01-01'), null);
   assert.equal(customRentalReference(10.5, '2099-01-01', '2099-01-01'), null);
   const fiveHundred = customRentalReference(500, '2099-01-01', '2099-01-01');
-  assert.equal(fiveHundred.monthly, 349);
-  assert.equal(fiveHundred.estimate, null);
-  assert.equal(customRentalReference(606, '2099-01-01', '2099-01-01').estimate, null);
+  assert.equal(fiveHundred.estimate, 463.88);
+  assert.equal(customRentalReference(485, '2099-01-01', '2099-01-01').estimate, 449.93);
+  assert.equal(customRentalReference(606, '2099-01-01', '2099-01-01').estimate, 562.46);
+  assert.equal(customRentalReference(1000, '2099-01-01', '2099-01-01').estimate, 928.88);
+  assert.equal(customRentalReference(1000, '2099-01-01', '2099-01-02').estimate, 1300.43);
+  assert.equal(customRentalReference(1000, '2099-01-01', '2099-01-07').estimate, 2415.09);
+  assert.equal(customRentalReference(10000, '2099-01-01', '2099-01-01').estimate, 9298.88);
+  assert.equal(customRentalReference(Number.MAX_SAFE_INTEGER, '2099-01-01', '2099-01-01').estimate, null);
   assert.equal(customRentalReference(10, '2099-01-02', '2099-01-01').estimate, null);
   assert.equal(customRentalReference(10, '', '').estimate, null);
   assert.equal(customRentalReference(10, '2099-01-01', '2099-01-01').days, 1);
