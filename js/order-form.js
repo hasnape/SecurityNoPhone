@@ -9,8 +9,7 @@
     event_grand: { type: 'event', quantity: 303, price: 299 },
     event_prestige: { type: 'event', quantity: 484, price: 449 },
     // Custom rentals use one daily grid, a duration discount and an uncapped volume extension.
-    location_particulier: { type: 'custom_event' },
-    location_pro: { type: 'custom_professional' },
+    location_personnalisee: { type: 'custom_rental' },
     achat: { type: 'purchase', minQuantity: 50 },
     special_event: { type: 'custom' }
   });
@@ -253,7 +252,7 @@
       if (noticeHidden) noticeHidden.value = quantity ? String(days) : '';
       if (targetInput) targetInput.min = earliest;
       if (startInput) startInput.min = earliest;
-      const customRental = offer.type === 'custom_event' || offer.type === 'custom_professional';
+      const customRental = offer.type === 'custom_rental';
       if (endInput) endInput.min = startInput?.value && startInput.value >= earliest
         ? startInput.value
         : earliest;
@@ -298,7 +297,7 @@
         message = translate('order_quantity_invalid', 'Indiquez un nombre entier de pochettes.');
       } else if (offer.quantity && quantity !== offer.quantity) {
         message = translate('booking_package_fixed', 'Ce forfait comporte une quantité fixe.');
-      } else if ((offer.type === 'custom_event' || offer.type === 'custom_professional') && quantity < 10) {
+      } else if ((offer.type === 'custom_rental') && quantity < 10) {
         message = translate('custom_rental_min_quantity', 'Location personnalisée : minimum 10 pochettes.');
       } else if (offer.type === 'purchase' && quantity < 50) {
         message = translate('booking_purchase_minimum', 'Achat : minimum 50 pochettes.');
@@ -309,7 +308,7 @@
 
     function refresh() {
       const offer = OFFER_CONFIG[offerSelect?.value];
-      const customRental = offer?.type === 'custom_event' || offer?.type === 'custom_professional';
+      const customRental = offer?.type === 'custom_rental';
       const usesRentalDates = customRental;
       const dated = !!offer && !usesRentalDates;
       showElement(rentalGroup, usesRentalDates);
@@ -537,10 +536,11 @@
       const legacy = {
         rental: 'event_essentiel', autonomous: 'event_essentiel',
         location_avec: 'event_essentiel', location_sans: 'event_essentiel',
-        abonnement: 'location_pro', pro: 'location_pro',
-        pro_education: 'location_pro', pro_starter: 'location_pro',
-        pro_business: 'location_pro', pro_entreprise: 'location_pro',
-        custom: 'achat', special: 'location_particulier'
+        abonnement: 'location_personnalisee', pro: 'location_personnalisee',
+        location_particulier: 'location_personnalisee', location_pro: 'location_personnalisee',
+        pro_education: 'location_personnalisee', pro_starter: 'location_personnalisee',
+        pro_business: 'location_personnalisee', pro_entreprise: 'location_personnalisee',
+        custom: 'achat', special: 'location_personnalisee'
       };
       const offerKey = legacy[hash] || (OFFER_CONFIG[hash] ? hash : '');
       if (offerKey && offerSelect) offerSelect.value = offerKey;

@@ -94,7 +94,7 @@ function boot(hash = '#location_particulier') {
 
 test('private customer chooses 37 pouches for a degressive estimate', () => {
   const { fields: f, trigger, set } = boot();
-  assert.equal(f['#offerType'].value, 'location_particulier');
+  assert.equal(f['#offerType'].value, 'location_personnalisee');
   assert.equal(f['#quantity'].readOnly, false);
   assert.equal(f['#quantity'].value, '10');
   assert.equal(f['#quantity'].min, '10');
@@ -128,7 +128,7 @@ test('custom rental agent fee adds to discounted base while deposit stays separa
 
 test('professional custom rental allows short and one-day bookings with 10+ pouches', () => {
   const { fields: f, trigger, set } = boot('#location_pro');
-  assert.equal(f['#offerType'].value, 'location_pro');
+  assert.equal(f['#offerType'].value, 'location_personnalisee');
   assert.equal(f['[data-start-date]'].required, true);
   assert.equal(f['[data-end-date]'].required, true);
   assert.equal(f['[data-requested-date]'].required, false);
@@ -161,7 +161,7 @@ test('existing fixed packs and minimum purchase quantity stay unchanged', () => 
   assert.equal(f['[data-total-value]'].value, '295.00');
   assert.equal(f['[data-caution-value]'].value, '0.00');
   assert.equal(f['[data-payable-estimate-group]'].classList.contains('d-none'), true);
-  set('#offerType', 'location_particulier'); trigger('#offerType', 'change');
+  set('#offerType', 'location_personnalisee'); trigger('#offerType', 'change');
   assert.equal(f['#quantity'].readOnly, false);
   set('#quantity', '1.5'); trigger('#quantity');
   assert.notEqual(f['#quantity'].validationMessage, '');
@@ -175,7 +175,7 @@ test('quantity-dependent notice still rejects a past custom rental date', () => 
 });
 
 test('both custom profiles enforce 10 whole pouches and accept exactly 10', () => {
-  for (const profile of ['#location_particulier', '#location_pro']) {
+  for (const profile of ['#location_personnalisee','#location_particulier', '#location_pro']) {
     const { fields: f, trigger, set } = boot(profile);
     assert.equal(f['#quantity'].value, '10');
     assert.equal(f['#quantity'].min, '10');
@@ -195,7 +195,7 @@ test('both custom profiles enforce 10 whole pouches and accept exactly 10', () =
 });
 
 test('one-day custom rental accepted for private customers and professionals', () => {
-  for (const profile of ['#location_particulier', '#location_pro']) {
+  for (const profile of ['#location_personnalisee','#location_particulier', '#location_pro']) {
     const { fields: f, trigger, set } = boot(profile);
     set('[data-start-date]', '2099-01-01'); trigger('[data-start-date]', 'change');
     set('[data-end-date]', '2099-01-01'); trigger('[data-end-date]', 'change');
@@ -208,7 +208,7 @@ test('one-day custom rental accepted for private customers and professionals', (
 
 test('old professional package links preserve quantity and use the custom professional quote', () => {
   const { fields: f, trigger, set } = boot('#pro_education');
-  assert.equal(f['#offerType'].value, 'location_pro');
+  assert.equal(f['#offerType'].value, 'location_personnalisee');
   assert.equal(f['#quantity'].value, '92');
   set('[data-start-date]', '2099-01-01'); trigger('[data-start-date]', 'change');
   set('[data-end-date]', '2099-01-01'); trigger('[data-end-date]', 'change');
@@ -233,7 +233,7 @@ test('custom pricing uses the same daily package for everyone', () => {
 });
 
 test('all multi-day requests within daily grid receive a degressive estimate', () => {
-  for (const profile of ['#location_particulier','#location_pro']) {
+  for (const profile of ['#location_personnalisee','#location_particulier','#location_pro']) {
     const { fields: f, trigger, set } = boot(profile);
     set('#quantity', '182'); trigger('#quantity');
     for (const [date, price] of [['2099-01-02','264.60'],['2099-01-03','340.20'],['2099-01-07','491.40'],['2099-01-30','708.75'],['2099-01-31','718.20'],['2099-03-31','1275.75']]) {
@@ -251,7 +251,7 @@ test('all multi-day requests within daily grid receive a degressive estimate', (
 });
 
 test('larger volumes are estimated and absent dates clear the total', () => {
-  for (const profile of ['#location_particulier','#location_pro']) {
+  for (const profile of ['#location_personnalisee','#location_particulier','#location_pro']) {
     const { fields: f, trigger, set } = boot(profile);
     set('[data-end-date]', '2099-01-01'); trigger('[data-end-date]', 'change');
     for (const [qty, price, caution] of [['484','449.00','112.25'],['485','449.93','598.10'],['500','463.88','614.60'],['606','562.46','731.20'],['1000','928.88','1164.60']]) {
@@ -299,7 +299,7 @@ test('daily packs use a 25% deposit and other rentals remain progressive', () =>
     set('#offerType',key); trigger('#offerType','change');
     assert.equal(f['[data-caution-value]'].value,amount,key);
   }
-  set('#offerType', 'location_pro'); trigger('#offerType', 'change');
+  set('#offerType', 'location_personnalisee'); trigger('#offerType', 'change');
   set('#quantity','605'); trigger('#quantity');
   assert.equal(f['[data-caution-value]'].value, '730.10');
   assert.equal(f['[data-total-value]'].value, '3790.33');
@@ -354,5 +354,5 @@ test('same-day rental uses the covering pack and 25% of rental only', () => {
     set('[data-rental-mode]','avec');trigger('[data-rental-mode]','change');
     assert.equal(f['[data-caution-value]'].value,deposit);
   }
-  assert.equal(boot('#special').fields['#offerType'].value,'location_particulier');
+  assert.equal(boot('#special').fields['#offerType'].value,'location_personnalisee');
 });

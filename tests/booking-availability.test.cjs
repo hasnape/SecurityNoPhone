@@ -1,4 +1,4 @@
-const {test}=require('node:test');const assert=require('node:assert/strict');const {readRequest}=require('../js/booking-availability.js');
+const {test}=require('node:test');const assert=require('node:assert/strict');const {readRequest,replenishmentState}=require('../js/booking-availability.js');
 function form(values){return {querySelector:id=>values[id]?typeof values[id]==='object'?values[id]:{value:values[id],validity:{valid:true}}:null};}
 const event={'#offerType':'event_mini','#pouchModel':'avec_fenetre','#quantity':'49','#requestedDate':'2099-01-03'};
 test('event holds selected day and opener',()=>assert.deepEqual(readRequest(form(event)),{p_start:'2099-01-03',p_end:'2099-01-03',p_window:49,p_opaque:0,p_openers:1}));
@@ -20,4 +20,15 @@ test('public client only reads availability, never sends customer data or creden
   assert.deepEqual(JSON.parse(call.options.body),args);
   assert.match(call.options.headers.apikey,/^sb_publishable_/);
  } finally {global.fetch=originalFetch;}
+});
+
+test('large rental with 30 days notice is a sourcing opportunity, not a confirmed stock promise',()=>{
+ const values={...event,'#offerType':'location_personnalisee','#quantity':'1000','#startDate':'2027-01-31','#endDate':'2027-02-01'};
+ assert.equal(replenishmentState(form(values),'2027-01-01'),'replenishment');
+ assert.equal(replenishmentState(form({...values,'#startDate':'2027-01-30'}),'2027-01-01'),'lead_time');
+ assert.equal(replenishmentState(form({...values,'#quantity':'100'}),'2027-01-01'),null);
+ assert.equal(replenishmentState(form({...values,'#quantity':'100001'}),'2027-01-01'),'replenishment');
+ assert.equal(replenishmentState(form({...values,'#offerType':'achat'}),'2027-01-01'),null);
+ assert.equal(replenishmentState(form({...event,'#offerType':'event_confort','#quantity':'182','#requestedDate':'2027-01-31'}),'2027-01-01'),'replenishment');
+ assert.equal(replenishmentState(form({...values,'#endDate':'2027-01-01'}),'2027-01-01'),null);
 });

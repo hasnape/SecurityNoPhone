@@ -26,7 +26,7 @@ class SecurityNoPhoneOffers2026(unittest.TestCase):
                     self.assertRegex(body, re.escape(f'data-i18n="event_{key}_title"')
                                      + rf"[\s\S]*?<td>{qty}</td>[\s\S]*?{price} €")
                 self.assertNotRegex(body, r"commande.html#pro_(education|starter|business|entreprise)")
-                self.assertIn("commande.html#location_pro", body)
+                self.assertIn("commande.html#location_personnalisee", body)
                 for value in ("5,90 €", "5,50 €", "4,90 €"):
                     self.assertIn(value, body)
                 for rule in ("booking_notice", "offer_delivery_included",
@@ -42,7 +42,7 @@ class SecurityNoPhoneOffers2026(unittest.TestCase):
                      "nom", "email", "adresse", "_gotcha", "montant_total_estime",
                      "caution_total", "tarif_remplacement_unitaire"):
             self.assertIn(f'name="{name}"', form)
-        for offer in [f"event_{x}" for x in EVENTS] + ["achat", "special_event", "location_particulier", "location_pro"]:
+        for offer in [f"event_{x}" for x in EVENTS] + ["achat", "special_event", "location_personnalisee"]:
             self.assertIn(f'value="{offer}"', form)
             self.assertIn(offer + ":", script)
         self.assertIn("const NOTICE_DAYS = 30;", script)
@@ -65,7 +65,7 @@ class SecurityNoPhoneOffers2026(unittest.TestCase):
             "booking_pro_estimate", "booking_purchase_estimate",
             "booking_requested_date_label", "rental_min_term_info",
             "order_dates_min_three_months", "offer_quote_only",
-            "offer_location_particulier", "offer_location_pro",
+            "offer_location_personnalisee", "large_booking_terms", "large_booking_refund", "availability_replenishment",
             "custom_rental_price_pending", "custom_rental_agent_price_pending",
             "custom_rental_quantity_help", "custom_rental_section_title",
             "custom_rental_pro_title", "custom_rental_private_title",
@@ -91,7 +91,7 @@ class SecurityNoPhoneOffers2026(unittest.TestCase):
 
     def test_custom_rental_profiles_and_discoverability(self):
         form, script = PAGES["commande.html"], PAGES["js/order-form.js"]
-        for key in ("location_particulier", "location_pro"):
+        for key in ("location_personnalisee",):
             self.assertIn(f'value="{key}"', form)
             self.assertIn(f'href="#{key}"', form)
             self.assertIn(f'commande.html#{key}', PAGES["index.html"])
@@ -137,10 +137,10 @@ class SecurityNoPhoneOffers2026(unittest.TestCase):
                 html = (ROOT / (name + ".html")).read_text(encoding="utf-8")
                 version = "20261221-devis-v1"
                 self.assertIn(f"js/main.js?v={version}", html)
-                self.assertIn(f"style.css?v={'20261225-booking-v1' if name == 'commande' else version}", html)
-                translation_version = "20270101-unlimited-v1"
+                self.assertIn(f"style.css?v={'20270101-restock-v1' if name == 'commande' else version}", html)
+                translation_version = "20270101-restock-v1"
                 self.assertIn(f"js/translations.js?v={translation_version}", html)
-        self.assertIn("js/order-form.js?v=20270101-unlimited-v1", PAGES["commande.html"])
+        self.assertIn("js/order-form.js?v=20270101-restock-v1", PAGES["commande.html"])
 
     def test_retired_three_day_and_old_price_offers_not_in_current_pages(self):
         for name in ("index.html", "solutions.html", "support.html", "cgv.html", "commande.html"):

@@ -1787,5 +1787,5 @@ a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,
 
 /* Stock availability: statuses include readable text, not color alone. */
 .snf-availability [data-state="available"] { color:#17643a; }
-.snf-availability [data-state="insufficient"] { color:#982b26; }
-.snf-availability [data-state="manual"], .snf-availability [data-state="offline"] { color:var(--snf-accent-strong,#765411); }
+.snf-availability [data-state="insufficient"] { color:var(--snf-accent-strong,#765411); }
+.snf-availability [data-state="manual"], .snf-availability [data-state="offline"], .snf-availability [data-state="replenishment"], .snf-availability [data-state="lead_time"] { color:var(--snf-accent-strong,#765411); }

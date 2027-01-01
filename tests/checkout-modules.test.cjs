@@ -77,12 +77,13 @@ test('recovered content exists in all supported translations', () => {
 });
 
 test('private/pro custom rental is accessible, priced from the common daily grid and remains quote-led', () => {
-  for (const offer of ['location_particulier', 'location_pro']) {
+  for (const offer of ['location_personnalisee']) {
     assert.match(order, new RegExp('value="' + offer + '"'));
     assert.match(order, new RegExp('href="#' + offer + '"'));
     assert.match(home, new RegExp('href="commande\\.html#' + offer + '"'));
     assert.match(calculator, new RegExp(offer + ':'));
   }
+  assert.doesNotMatch(order, /value="location_(particulier|pro)"/);
   assert.match(order, /data-custom-quantity-hint/);
   assert.match(order, /data-custom-pricing-notice/);
   assert.match(order, /data-pricing-method-value/);
@@ -110,7 +111,7 @@ test('private/pro custom rental is accessible, priced from the common daily grid
   assert.match(order, /data-payable-estimate-amount/);
   assert.match(calculator, /const estimatedOutlay = pricedSubtotal !== null/);
   for (const lang of ['fr', 'en', 'de', 'ar']) {
-    for (const key of ['offer_location_particulier', 'offer_location_pro',
+    for (const key of ['offer_location_personnalisee','large_booking_terms','large_booking_refund','availability_replenishment',
       'custom_rental_section_title', 'custom_rental_quantity_help',
       'custom_rental_price_pending', 'custom_rental_agent_price_pending',
       'custom_rental_min_quantity', 'custom_rental_duration_help',
