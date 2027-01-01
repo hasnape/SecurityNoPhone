@@ -48,3 +48,4 @@ export function quoteRental(input, trusted, today = parisToday()) {
   if(!Number.isSafeInteger(serviceCents)||serviceCents<=0)return fail('invalid_price');
   return {eligible:true,reason,lead,days,baseCents,agentCents,cautionCents,extrasCents:trusted.extrasCents,serviceCents,currency:'EUR'};
 }
+

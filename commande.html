@@ -45,7 +45,7 @@
         </div>
 
         <div class="border rounded-3 p-3 mt-2 mb-3 bg-light"><h3 class="h6" data-i18n="custom_rental_section_title">Location personnalisée dès 10 pochettes, durée libre</h3><p class="small" data-i18n="custom_rental_section_intro">Même grille pour tous dès 10 pochettes, sans plafond de quantité ni engagement minimum. Dates libres et estimation immédiate ; disponibilité confirmée au devis.</p><a class="btn btn-primary" href="#location_personnalisee" data-i18n="rental_single_cta">Calculer ma location</a></div>
-        <p class="small mb-0"><a href="suivi.html" data-i18n="nav_tracking">Suivi de commande</a> · <a href="documents/support/grille-offres-2026.pdf?v=20270101-restock-v1" data-i18n="support_prices_pdf_cta">Télécharger la grille commerciale à jour (PDF)</a> <span class="small text-muted d-block mt-2" data-i18n="pdf_deposit_update_notice">Grille à jour avec délais par quantité, tarifs, cautions et conditions de retour.</span></p>
+        <p class="small mb-0"><a href="suivi.html" data-i18n="nav_tracking">Suivi de commande</a> · <a href="documents/support/grille-offres-2026.pdf?v=20270102-checkout-v1" data-i18n="support_prices_pdf_cta">Télécharger la grille commerciale à jour (PDF)</a> <span class="small text-muted d-block mt-2" data-i18n="pdf_deposit_update_notice">Grille à jour avec délais par quantité, tarifs, cautions et conditions de retour.</span></p>
       </details><div class="row gy-4">
         <div class="col-lg-7">
           <form action="https://formspree.io/f/mbgyqblr" method="POST" id="orderForm" data-order-form
@@ -274,6 +274,33 @@
             <input type="hidden" name="submission_type" value="order">
             <input type="hidden" name="payment_status" value="to_be_confirmed">
 
+            <section id="snfCheckoutPanel" class="snf-notice mb-4" hidden aria-labelledby="snfCheckoutTitle">
+              <h3 id="snfCheckoutTitle" class="h5" data-i18n="checkout_title">Réserver et payer en ligne</h3>
+              <p class="small" data-i18n="checkout_intro">Le montant intégral de la prestation est encaissé uniquement après vérification. Paiement possible si le stock est suffisant ou si le début est dans au moins 30 jours calendaires. La caution reste distincte.</p>
+              <div class="row g-2">
+                <div class="col-sm-6"><label class="form-label" for="snfCheckoutCountry" data-i18n="checkout_country">Pays de la livraison</label><select class="form-select" id="snfCheckoutCountry"><option value="FR" data-i18n="checkout_france">France métropolitaine (hors Corse)</option><option value="" data-i18n="checkout_other_country">Autre destination / Corse</option></select></div>
+                <div class="col-sm-6"><label class="form-label" for="snfCheckoutPostal" data-i18n="checkout_postal">Code postal de la livraison</label><input class="form-control" id="snfCheckoutPostal" inputmode="numeric" maxlength="12" autocomplete="postal-code"></div>
+              </div>
+              <label class="form-check my-3"><input type="checkbox" class="form-check-input" id="snfCheckoutStandard"> <span class="form-check-label" data-i18n="checkout_standard">J’accepte la livraison et le retour standard en Locker ou Point Relais lorsque le colis est compatible.</span></label>
+              <input id="snfCheckoutApprovedQuote" type="hidden">
+              <div id="snfCheckoutQuoteLoader" class="my-2" hidden>
+                 <p class="small" data-i18n="checkout_quote_email">Si vous avez reçu un devis, saisissez l’adresse e-mail du devis dans le champ ci-dessus.</p>
+                 <button class="btn btn-outline-primary" type="button" id="snfCheckoutLoadQuote" data-i18n="checkout_load_quote">Charger mon devis</button>
+              </div>
+              <button type="button" class="btn btn-outline-primary w-100" id="snfCheckoutPreview" data-i18n="checkout_check">Vérifier le tarif et la disponibilité</button>
+              <p class="small mt-3 mb-2" role="status" aria-live="polite" id="snfCheckoutStatus" data-i18n="checkout_check_prompt">Vérifiez votre réservation avant de payer.</p>
+              <div id="snfCheckoutSummary" hidden>
+                 <p class="small fw-semibold" id="snfCheckoutBookingDetails"></p>
+                 <p class="mb-1"><span data-i18n="checkout_payment_amount">Montant à payer maintenant (TTC)</span> : <strong id="snfCheckoutService"></strong></p>
+                 <p class="mb-2"><span data-i18n="checkout_caution_amount">Caution remboursable, distincte du paiement</span> : <strong id="snfCheckoutCaution"></strong></p>
+                 <p class="small" data-i18n="large_booking_refund">Remboursement intégral si SecurityNoPhone ne peut assurer la prestation convenue.</p>
+                 <p class="small"><strong data-i18n="checkout_customer_cancellation">Annulation à l’initiative du client</strong> : <span id="snfCheckoutCancellationTerms"></span></p>
+                 <p class="small"><a href="cgv.html" target="_blank" rel="noopener noreferrer" data-i18n="checkout_terms_link">Lire les conditions de vente et d’annulation</a> · <a href="confidentialite.html" target="_blank" rel="noopener noreferrer" data-i18n="order_privacy_link">Politique de confidentialité</a></p>
+                 <label class="form-check mb-3"><input type="checkbox" class="form-check-input" id="snfCheckoutAccept"><span class="form-check-label" data-i18n="checkout_accept">J’accepte le prix exact, les conditions de vente, d’annulation et de caution.</span></label>
+                 <button class="btn btn-primary w-100" type="button" id="snfCheckoutPay" disabled data-i18n="checkout_pay">Payer avec PayPal</button>
+              </div>
+              <p class="small text-muted mt-2 mb-0" data-i18n="checkout_fallback">Pour les frais non chiffrés, les agents, la personnalisation ou les livraisons exceptionnelles, envoyez une demande de devis sans paiement.</p>
+            </section>
             <div class="mt-4">
               <button type="submit" class="btn btn-primary w-100" data-i18n="btn_submit_order">Envoyer ma demande</button>
               <p class="small text-muted mt-3 mb-0" data-i18n="order_privacy_notice">Votre demande est transmise via Formspree pour établir un devis et vous répondre ; aucun paiement n’est prélevé. Évitez les informations sensibles inutiles dans les commentaires.</p>
@@ -339,12 +366,14 @@
   <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
   <script>AOS.init();</script>
 
-  <script src="js/translations.js?v=20270101-restock-v1"></script>
+  <script src="js/translations.js?v=20270102-checkout-v1"></script>
 
   <script src="js/main.js?v=20261221-devis-v1"></script>
-  <script src="js/order-form.js?v=20270101-restock-v1"></script>
+  <script src="js/checkout-config.js?v=20270102"></script>
+  <script src="js/order-form.js?v=20270102-checkout"></script>
   <script src="js/booking-public-api.js?v=20261225-bridge-v1"></script>
-  <script src="js/booking-availability.js?v=20270101-restock-v1"></script>
+  <script src="js/booking-availability.js?v=20270102-checkout"></script>
+  <script src="js/checkout-online.js?v=20270102"></script>
 </body>
 
 </html>

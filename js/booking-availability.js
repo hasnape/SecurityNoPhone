@@ -35,7 +35,13 @@
     if (!Number.isFinite(lead)) return null;
     return lead >= 30 ? 'replenishment' : 'lead_time';
   }
-  if (typeof module !== 'undefined') module.exports = {readRequest, replenishmentState};
+  function onlineAvailabilityState(stock, args, today = new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Paris', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date())) {
+    if (stock === 'available') return 'available';
+    if (!args || !['insufficient','manual'].includes(stock)) return 'manual';
+    const lead=(Date.parse(args.p_start+'T00:00:00Z')-Date.parse(today+'T00:00:00Z'))/86400000;
+    return Number.isFinite(lead) && lead>=30 ? 'replenishment' : stock === 'manual' ? 'manual' : 'insufficient';
+  }
+  if (typeof module !== 'undefined') module.exports = {readRequest, replenishmentState, onlineAvailabilityState};
   if (typeof document === 'undefined') return;
   document.addEventListener('DOMContentLoaded', () => {
     const form = document.querySelector('#orderForm'), panel = document.querySelector('#availabilityPanel'), status = document.querySelector('#availabilityStatus');
@@ -49,7 +55,8 @@
       const token=++sequence;
       clearTimeout(timer); controller?.abort();
       const large = replenishmentState(form);
-      if (large) {render(large);return;}
+      const online=window.snfCheckoutConfig?.enabled===true;
+      if (large && !online) {render(large);return;}
       const args=readRequest(form);
       if (!args) {render('choose');return;}
       render('checking');
@@ -58,7 +65,7 @@
         const timeout=setTimeout(()=>current.abort(),6000);
         try {
           const response=await window.snfPublicAvailability.check(args,current.signal);
-          if (token===sequence) render(['available','insufficient','manual'].includes(response)?response:'manual');
+          if (token===sequence) render(online ? onlineAvailabilityState(response,args) : ['available','insufficient','manual'].includes(response)?response:'manual');
         } catch (_) {if(token===sequence) render('offline');}
         finally {clearTimeout(timeout);}
       },350);

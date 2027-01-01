@@ -23,3 +23,4 @@ Avant activation : créer un registre privé des tentatives et captures avec cl�
 - La clé temporaire d'accès à la recette a été supprimée après le test ; la fonction a été remplacée par une réponse fermée HTTP 410 avec contrôle JWT activé. Les clés d'application sandbox demeurent disponibles pour les futurs tests.
 
 **Le checkout du site reste désactivé.** La recette a démontré la connexion API, la création d'ordres, le blocage avant approbation et la capture/remboursement d'une carte fictive, mais pas le parcours public ni la concurrence d'inventaire, la gestion durable des réservations, la signature des webhooks ou le retour du paiement PayPal invité. Aucun déploiement GitHub Pages et aucune activation live réalisés. Les prérequis listés ci-dessus restent obligatoires.
+

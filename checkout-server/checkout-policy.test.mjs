@@ -15,3 +15,4 @@ test('Nîmes example: service and separate caution',()=>{let q=quoteRental({...b
 test('do not trust client amount supplied',()=>{assert.equal(quoteRental({...base,total:1,price:1},available,date).serviceCents,10900)});
 test('fixed pack quantity and dates cannot be tampered with',()=>{assert.equal(quoteRental({...base,offer:'event_confort'},available,date).eligible,false);assert.equal(quoteRental({...base,start:'2027-02-30'},available,date).eligible,false)});
 test('agent charge preserved and invalid days rejected',()=>{assert.equal(quoteRental({...base,mode:'avec',agents:1,agentDays:2,agentHours:7},available,date).eligible,false)});
+

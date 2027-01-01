@@ -1,4 +1,4 @@
-const {test}=require('node:test');const assert=require('node:assert/strict');const {readRequest,replenishmentState}=require('../js/booking-availability.js');
+const {test}=require('node:test');const assert=require('node:assert/strict');const {readRequest,replenishmentState,onlineAvailabilityState}=require('../js/booking-availability.js');
 function form(values){return {querySelector:id=>values[id]?typeof values[id]==='object'?values[id]:{value:values[id],validity:{valid:true}}:null};}
 const event={'#offerType':'event_mini','#pouchModel':'avec_fenetre','#quantity':'49','#requestedDate':'2099-01-03'};
 test('event holds selected day and opener',()=>assert.deepEqual(readRequest(form(event)),{p_start:'2099-01-03',p_end:'2099-01-03',p_window:49,p_opaque:0,p_openers:1}));
@@ -31,4 +31,11 @@ test('large rental with 30 days notice is a sourcing opportunity, not a confirme
  assert.equal(replenishmentState(form({...values,'#offerType':'achat'}),'2027-01-01'),null);
  assert.equal(replenishmentState(form({...event,'#offerType':'event_confort','#quantity':'182','#requestedDate':'2027-01-31'}),'2027-01-01'),'replenishment');
  assert.equal(replenishmentState(form({...values,'#endDate':'2027-01-01'}),'2027-01-01'),null);
+});
+
+test('online rental stock rule: current stock suffices regardless of quantity; only insufficient stock requires J+30',()=>{
+ assert.equal(onlineAvailabilityState('available',{p_start:'2027-01-03'},'2027-01-01'),'available');
+ assert.equal(onlineAvailabilityState('insufficient',{p_start:'2027-01-30'},'2027-01-01'),'insufficient');
+ assert.equal(onlineAvailabilityState('insufficient',{p_start:'2027-01-31'},'2027-01-01'),'replenishment');
+ assert.equal(onlineAvailabilityState('manual',{p_start:'2027-01-31'},'2027-01-01'),'replenishment');
 });

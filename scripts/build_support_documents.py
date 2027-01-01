@@ -32,8 +32,9 @@ LINE = colors.HexColor('#cbd0d8')
 SOFT = colors.HexColor('#f1f4fa')
 W, H = A4
 CW = W - 36 * mm - 12
-NOTICE = ("Jusqu’à 100 pochettes incluses, envoyez votre demande au moins <b>5 jours calendaires</b> à l’avance, "
-          "sous réserve de disponibilité. Pour <b>plus de 100 pochettes</b>, prévoyez au moins <b>30 jours calendaires</b>.")
+NOTICE = ("Pour une location, la disponibilité dépend du stock de chaque modèle et des délais logistiques. "
+          "En cas de réapprovisionnement, prévoyez au moins <b>30 jours calendaires</b> avant le début. "
+          "Pour un acheminement standard de petites quantités, comptez 5 jours selon disponibilité. Pour les achats : 5 jours jusqu’à 100, 30 jours au-delà, sous réserve de confirmation.")
 BODY = ParagraphStyle('body', fontName='SNF', fontSize=9.3, leading=14,
                       textColor=INK, spaceAfter=7)
 SMALL = ParagraphStyle('small', parent=BODY, fontSize=8.6, leading=11.6)
@@ -93,7 +94,7 @@ def frame(canvas, doc):
     canvas.setFont('SNF', 7)
     canvas.setFillColor(INK)
     canvas.drawString(18 * mm, 13 * mm, 'securitynophone.com | snophone.info@gmail.com | +33 7 45 20 13 10')
-    canvas.drawRightString(W - 18 * mm, 8 * mm, ('01/01/2027' if doc.title in ('Fiche de retour matériel', 'Grille des offres SecurityNoPhone 2026', 'Bon de livraison et retour', 'Guide de formation des équipes') else ('21/12/2026' if doc.title == 'Étiquette de contact' else '18/11/2026')) + ' | ' + str(doc.page))
+    canvas.drawRightString(W - 18 * mm, 8 * mm, ('02/01/2027' if doc.title in ('Grille des offres SecurityNoPhone 2026', 'Guide de formation des équipes', 'Étiquette de contact') else ('01/01/2027' if doc.title in ('Fiche de retour matériel', 'Bon de livraison et retour') else '18/11/2026')) + ' | ' + str(doc.page))
 
 
 def build(filename, title, story):
@@ -255,7 +256,7 @@ build('guide-formation-equipes.pdf', 'Guide de formation des équipes', [
 build('grille-offres-2026.pdf', 'Grille des offres SecurityNoPhone 2026', [
     p('Offres et tarifs', TITLE),
     p(NOTICE),
-    p('Le délai précède l’événement, le début de location ou la livraison souhaitée pour un achat. Le devis confirme les dates, les modèles et le transport. Tarifs TTC indicatifs. Aucune réservation automatique.', SMALL),
+    p('Le délai précède l’événement, le début de location ou la livraison souhaitée pour un achat. Le devis ou le paiement en ligne lorsqu’il est proposé confirme les dates, modèles, transport et montant. Tarifs TTC indicatifs. Une simple demande ne vaut pas réservation.', SMALL),
     *section('1. Location à la journée - particuliers et professionnels'),
     table(['Pack', 'Pochettes', 'Prix TTC', 'Caution (25 %)'],
           [['Mini','49','69 €','17,25 €'], ['Essentiel','97','109 €','27,25 €'],
@@ -266,7 +267,7 @@ build('grille-offres-2026.pdf', 'Grille des offres SecurityNoPhone 2026', [
     *section('3. Location sur mesure dès 10 pochettes, durée libre',
              '<b>Une journée.</b> Jusqu’à 484 pochettes, le tarif et la caution du plus petit pack couvrant le besoin s’appliquent, pour les particuliers comme pour les professionnels.',
              '<b>Au-delà de 484 pochettes.</b> Premier jour : 449 € + 0,93 € par pochette supplémentaire, sans plafond commercial. Exemple : 1 000 pochettes, 928,88 € pour un jour. Même dégressivité ensuite. Estimation immédiate ; le devis confirme stock et logistique.'),
-    p('<b>Grandes réservations : plus de 100 pochettes.</b> Réapprovisionnement étudié avec au moins 30 jours de préavis. Après vérification des délais et frais, le devis accepté et le règlement intégral de la prestation (hors caution distincte) confirment la réservation. Si nous ne pouvons pas assurer la prestation à la date convenue, remboursement intégral des sommes versées sous 14 jours, sans préjudice des droits légaux. Annulation client selon le devis et droits applicables.', SMALL),
+    p('<b>Réservation et règlement.</b> Paiement possible sur stock suffisant ou pour un réapprovisionnement lorsque le début est dans au moins 30 jours calendaires, après vérification des délais et frais. Le devis accepté ou le montant exact validé et le règlement intégral (hors caution distincte) confirment la réservation. Si nous ne pouvons pas assurer la prestation à la date convenue, remboursement intégral des sommes versées sous 14 jours, sans préjudice des droits légaux. Annulation client selon le devis et droits applicables.', SMALL),
     *section('4. Vente définitive - dès 50 pochettes'),
     table(['Quantité achetée', 'Prix unitaire TTC'],
           [['50-99','5,90 €'], ['100-299','5,50 €'], ['300 et plus','4,90 €']],
@@ -299,7 +300,7 @@ build('grille-offres-2026.pdf', 'Grille des offres SecurityNoPhone 2026', [
              'Retour à expédier sous 48 h après utilisation ; les retards imputables au transporteur ne sont pas facturés. Achat : livraison standard selon le colis confirmé.'),
     *section('9. Modèles et disponibilité',
              'Avec fenêtre, l’écran reste accessible et l’image de la caméra avant est floutée. Sans fenêtre, l’écran reste inaccessible dans la pochette fermée. Pour un lot mixte, détaillez les deux quantités. Le délai dépend du total. La disponibilité se vérifie pour chaque modèle.',
-             'Exemple de demande · 90 avec fenêtre et 10 sans fenêtre donnent un total de 100 pochettes. Prévoir au minimum 5 jours calendaires, sous réserve de disponibilité. Dès 101, prévoir 30 jours minimum.'),
+             'Exemple : 90 avec fenêtre et 10 sans fenêtre = 100 pochettes. Vérifier le stock réel des deux modèles, les aimants et le transport. Si le stock manque, réapprovisionnement à J+30 minimum ; le volume demandé seul ne suffit pas à décider.'),
     p('<b><link href="https://securitynophone.com/commande.html" color="#765411">Demander un devis sur securitynophone.com/commande.html</link></b><br/>'
       'snophone.info@gmail.com ; +33 7 45 20 13 10. '
       'Montants indicatifs, disponibilités et conditions à confirmer avant accord.'),

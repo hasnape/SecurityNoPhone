@@ -18,7 +18,7 @@ PAGES = ['index.html', 'solutions.html', 'accompagnement.html', 'experience.html
          'clients.html', 'secteurs.html', 'contact.html', 'blog.html', 'ressources.html',
          'support.html', 'commande.html', 'suivi.html', 'mentions-legales.html',
          'cgv.html', 'cgu.html', 'confidentialite.html', 'cookies.html',
-         'retraction.html', 'mediation.html', 'gestion-reservations.html']
+         'retraction.html', 'mediation.html', 'gestion-reservations.html', 'paiement-retour.html']
 errors, warnings, checks = [], [], []
 
 
@@ -220,6 +220,10 @@ run(['node', '--test', 'tests/booking-availability.test.cjs'])
 checks.append('Booking request model, mixed quantities, event and rental dates')
 run(['node', '--test', 'tests/booking-admin-api.test.cjs'])
 checks.append('Admin API permits only authenticated management methods; login errors preserved')
+run(['node', '--test', 'tests/checkout-online.test.cjs'])
+checks.append('Checkout UI: explicit consent, exact price, session return, fail-closed and four locales')
+run(['node', '--test', 'checkout-server/checkout-policy.test.mjs', 'checkout-server/paypal-orders.test.mjs', 'checkout-server/checkout-service.test.mjs'])
+checks.append('Checkout server: stock, J+30, amount protection, idempotency, capture/refund and webhook validation')
 inventory_test_result = run([sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_*.py'])
 checks.append('Python regressions: committed deployment inventory and SEO contracts')
 warnings.append('Mobile, real form delivery, payment, logistics and legal validation require separate evidence.')

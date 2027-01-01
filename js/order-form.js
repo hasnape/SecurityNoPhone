@@ -241,14 +241,15 @@
     }
 
     function validateDates(offer, quantity) {
-      const days = noticeDays(quantity);
-      const earliest = earliestRequestDate(quantity);
+      const onlineRental = window.snfCheckoutConfig?.enabled === true && ['event','custom_rental'].includes(offer.type);
+      const days = onlineRental ? 0 : noticeDays(quantity);
+      const earliest = onlineRental ? franceTodayISO() : earliestRequestDate(quantity);
       const date = new Intl.DateTimeFormat(document.documentElement.lang || 'fr', {
         dateStyle: 'long', timeZone: 'UTC', calendar: 'gregory'
       }).format(new Date(earliest + 'T00:00:00Z'));
       const describe = key => translate(key, '{days} jours · {date}')
         .replace('{days}', String(days)).replace('{date}', date);
-      if (leadTime) leadTime.textContent = quantity ? describe('earliest_date') : '';
+      if (leadTime) leadTime.textContent = quantity ? (onlineRental ? translate('checkout_lead_rule','Paiement selon disponibilité du stock ou à J+30 minimum, et logistique vérifiée.') : describe('earliest_date')) : '';
       if (noticeHidden) noticeHidden.value = quantity ? String(days) : '';
       if (targetInput) targetInput.min = earliest;
       if (startInput) startInput.min = earliest;

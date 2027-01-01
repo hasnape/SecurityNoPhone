@@ -50,3 +50,6 @@ Les réglages du répondeur Nexus Support Hub et les déploiements Nexus restent
 Ne pas envoyer de demande commerciale, modifier un contrat, souscrire un abonnement ou effectuer un paiement réel pour un simple test d'affichage. Employer un environnement et des destinataires de test autorisés quand une preuve de transport ou de paiement est nécessaire. Ne pas stocker de secrets ou de données de visiteurs dans les preuves.
 
 Références : documentation officielle GitHub, « Configuring a publishing source for your GitHub Pages site » et « Skipping workflow runs », consultées le 29 octobre 2026. Un message `[skip ci]` vise les événements push/pull_request ; ne pas l'assimiler à une désactivation de tous les événements Pages.
+
+## Paiement (candidat 02/01/2027)
+Le contrôle source inclut désormais les tests de la règle stock/J+30, des paiements idempotents, de la logique de formulaire et du retour de paiement. La recette Sandbox distante reste distincte. Voir la [recette](validation/2027-01-02-checkout-recette.md). Aucun bouton public ou mode Live avant validation complète et accord du propriétaire.
