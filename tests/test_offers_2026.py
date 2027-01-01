@@ -15,8 +15,6 @@ TRANSLATIONS = json.loads((ROOT / "js/translations.js").read_text(encoding="utf-
                           .removeprefix("window.translations = ").removesuffix(";\n"))
 EVENTS = {"mini": (49, 69), "essentiel": (97, 109), "confort": (182, 189),
           "grand": (303, 299), "prestige": (484, 449)}
-PROFESSIONAL = {"education": (92, 69), "starter": (182, 119),
-                "business": (363, 229), "entreprise": (605, 349)}
 
 class SecurityNoPhoneOffers2026(unittest.TestCase):
     def test_packages_prices_and_cta_are_same_on_commercial_pages(self):
@@ -27,10 +25,8 @@ class SecurityNoPhoneOffers2026(unittest.TestCase):
                     self.assertIn(f'commande.html#event_{key}', body)
                     self.assertRegex(body, re.escape(f'data-i18n="event_{key}_title"')
                                      + rf"[\s\S]*?<td>{qty}</td>[\s\S]*?{price} €")
-                for key, (qty, price) in PROFESSIONAL.items():
-                    self.assertIn(f'commande.html#pro_{key}', body)
-                    self.assertRegex(body, re.escape(f'data-i18n="pro_{key}_title"')
-                                     + rf"[\s\S]*?<td>{qty}</td>[\s\S]*?{price} €")
+                self.assertNotRegex(body, r"commande.html#pro_(education|starter|business|entreprise)")
+                self.assertIn("commande.html#location_pro", body)
                 for value in ("5,90 €", "5,50 €", "4,90 €"):
                     self.assertIn(value, body)
                 for rule in ("booking_notice", "offer_delivery_included",
@@ -46,14 +42,14 @@ class SecurityNoPhoneOffers2026(unittest.TestCase):
                      "nom", "email", "adresse", "_gotcha", "montant_total_estime",
                      "caution_total", "tarif_remplacement_unitaire"):
             self.assertIn(f'name="{name}"', form)
-        for offer in [f"event_{x}" for x in EVENTS] + [f"pro_{x}" for x in PROFESSIONAL] + ["achat", "special_event", "location_particulier", "location_pro"]:
+        for offer in [f"event_{x}" for x in EVENTS] + ["achat", "special_event", "location_particulier", "location_pro"]:
             self.assertIn(f'value="{offer}"', form)
             self.assertIn(offer + ":", script)
         self.assertIn("const NOTICE_DAYS = 30;", script)
         self.assertIn("const DEPOSIT_TIERS = Object.freeze(", script)
         self.assertIn("function calculateDeposit(quantity)", script)
         self.assertIn("function earliestRequestDate(quantity)", script)
-        self.assertIn("function professionalRentalReference(monthlyPrice, startISO, endISO)", script)
+        self.assertNotIn("minimumRentalEndDate", script)
         self.assertIn("function purchaseUnitPrice(quantity)", script)
         self.assertIn("targetInput.required = dated", script)
         self.assertIn("startInput.required = usesRentalDates", script)
@@ -68,7 +64,7 @@ class SecurityNoPhoneOffers2026(unittest.TestCase):
             "booking_too_soon", "booking_date_required", "booking_event_estimate",
             "booking_pro_estimate", "booking_purchase_estimate",
             "booking_requested_date_label", "rental_min_term_info",
-            "order_dates_range", "booking_pro_dates_pending", "offer_quote_only",
+            "order_dates_min_three_months", "offer_quote_only",
             "offer_location_particulier", "offer_location_pro",
             "custom_rental_price_pending", "custom_rental_agent_price_pending",
             "custom_rental_quantity_help", "custom_rental_section_title",
@@ -84,17 +80,12 @@ class SecurityNoPhoneOffers2026(unittest.TestCase):
             "estimated_outlay_label", "estimated_outlay_notice",
             "pdf_deposit_update_notice"]
         keys += ["offer_event_"+k for k in EVENTS]
-        keys += ["offer_pro_"+k for k in PROFESSIONAL]
         for lang in ("fr", "en", "de", "ar"):
             with self.subTest(lang=lang):
                 for key in keys:
                     self.assertTrue(TRANSLATIONS[lang].get(key), key)
                 for key, (qty, price) in EVENTS.items():
                     value = TRANSLATIONS[lang]["offer_event_"+key]
-                    self.assertIn(str(qty), value)
-                    self.assertIn(str(price), value)
-                for key, (qty, price) in PROFESSIONAL.items():
-                    value = TRANSLATIONS[lang]["offer_pro_"+key]
                     self.assertIn(str(qty), value)
                     self.assertIn(str(price), value)
 
@@ -108,12 +99,12 @@ class SecurityNoPhoneOffers2026(unittest.TestCase):
             self.assertIn(key + ":", script)
         self.assertIn('data-custom-quantity-hint', form)
         self.assertIn("const customRental =", script)
-        self.assertIn("const professional = offer?.type === 'professional';", script)
-        self.assertIn("const usesRentalDates = professional || customRental", script)
+        self.assertNotIn("monthlyPrice", script)
+        self.assertIn("const usesRentalDates = customRental", script)
         self.assertIn("showElement(rentalGroup, usesRentalDates)", script)
-        self.assertIn("if (standardPro || customRental) {", script)
+        self.assertNotIn("if (standardPro) {", script)
         self.assertIn('data-custom-no-min-term-note', form)
-        self.assertIn('data-pro-min-term-note', form)
+        self.assertNotIn('data-pro-min-term-note', form)
         self.assertIn("customRental && quantityInput) quantityInput.value = '10'", script)
         self.assertIn("quantityInput.min = customRental ? '10'", script)
         self.assertIn("const pricedSubtotal = total !== null", script)
@@ -125,9 +116,9 @@ class SecurityNoPhoneOffers2026(unittest.TestCase):
         self.assertIn("const DEPOSIT_TIERS = Object.freeze(", script)
         self.assertIn("function calculateDeposit(quantity)", script)
         self.assertIn("const AGENT_DAY_RATE = 100;", script)
-        self.assertIn("CUSTOM_PRO_REFERENCE", script)
+        self.assertNotIn("CUSTOM_PRO_REFERENCE", script)
         self.assertIn("CUSTOM_EVENT_FLOOR", script)
-        self.assertIn("const CUSTOM_BILLING_DAYS = 30;", script)
+        self.assertNotIn("CUSTOM_BILLING_DAYS", script)
         self.assertIn("function customRentalReference(quantity, startISO, endISO)", script)
         self.assertIn("data-custom-pricing-notice", form)
         self.assertIn('name="methode_estimation"', form)
@@ -145,9 +136,9 @@ class SecurityNoPhoneOffers2026(unittest.TestCase):
                 version = "20261221-devis-v1"
                 self.assertIn(f"js/main.js?v={version}", html)
                 self.assertIn(f"style.css?v={'20261225-booking-v1' if name == 'commande' else version}", html)
-                translation_version = "20270101-pro-flex-v1"
+                translation_version = "20270101-unified-v1"
                 self.assertIn(f"js/translations.js?v={translation_version}", html)
-        self.assertIn("js/order-form.js?v=20270101-pro-flex-v1", PAGES["commande.html"])
+        self.assertIn("js/order-form.js?v=20270101-unified-v1", PAGES["commande.html"])
 
     def test_retired_three_day_and_old_price_offers_not_in_current_pages(self):
         for name in ("index.html", "solutions.html", "support.html", "cgv.html", "commande.html"):

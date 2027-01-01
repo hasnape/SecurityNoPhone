@@ -8,11 +8,7 @@
     event_confort: { type: 'event', quantity: 182, price: 189 },
     event_grand: { type: 'event', quantity: 303, price: 299 },
     event_prestige: { type: 'event', quantity: 484, price: 449 },
-    pro_education: { type: 'professional', quantity: 92, monthlyPrice: 69 },
-    pro_starter: { type: 'professional', quantity: 182, monthlyPrice: 119 },
-    pro_business: { type: 'professional', quantity: 363, monthlyPrice: 229 },
-    pro_entreprise: { type: 'professional', quantity: 605, monthlyPrice: 349 },
-    // Custom rentals use transparent indicative benchmarks from the approved Pro and event grids.
+    // Custom rentals use a single daily grid; multi-day rentals are quote-only.
     location_particulier: { type: 'custom_event' },
     location_pro: { type: 'custom_professional' },
     achat: { type: 'purchase', minQuantity: 50 },
@@ -26,7 +22,7 @@
     return Number.isSafeInteger(quantity) && quantity > 0 && quantity <= SHORT_NOTICE_LIMIT
       ? SHORT_NOTICE_DAYS : NOTICE_DAYS;
   }
-  // Longer custom rentals and fixed Pro packages use progressive deposits.
+  // Other rentals use progressive deposits.
   // Event packs and equivalent one-day requests use 25% of the base rental price, excluding staff and extras.
   const EVENT_DEPOSIT_PERCENT = 25;
   function calculateEventDeposit(price) {
@@ -58,14 +54,6 @@
   const AGENT_DAY_RATE = 100; // EUR per agent per on-site day, up to 7 hours (flat fee).
   const MAX_AGENT_HOURS = 7;
 
-  // Approved monthly reference prices for Pro packs and custom rentals.
-  // Fixed Pro packs have no minimum term; each started 30-day block is billed.
-  const CUSTOM_PRO_REFERENCE = Object.freeze([
-    { upTo: 92, monthly: 69 },
-    { upTo: 182, monthly: 119 },
-    { upTo: 363, monthly: 229 },
-    { upTo: 605, monthly: 349 }
-  ]);
   const CUSTOM_EVENT_FLOOR = Object.freeze([
     { upTo: 49, amount: 69 },
     { upTo: 97, amount: 109 },
@@ -73,30 +61,16 @@
     { upTo: 303, amount: 299 },
     { upTo: 484, amount: 449 }
   ]);
-  const CUSTOM_BILLING_DAYS = 30;
-
-  // Short rentals may last one day, but must not undercut the corresponding
-  // public one-day event package. For longer rentals, each started 30-day
-  // tranche uses the approved Pro monthly price for the volume band.
-  // Beyond the 484-pouch event reference there is no safe short-term floor,
-  // so this calculator deliberately returns quote-only (no invented price).
+  // Same one-day price for all clients; no automatic multi-day price.
   function customRentalReference(quantity, startISO, endISO) {
-    if (!Number.isInteger(quantity) || quantity < 10) return null;
-    const pro = CUSTOM_PRO_REFERENCE.find(band => quantity <= band.upTo);
-    if (!pro) return { monthly: null, eventFloor: null, estimate: null, days: null, periods: null };
+    if (!Number.isSafeInteger(quantity) || quantity < 10) return null;
     const event = CUSTOM_EVENT_FLOOR.find(band => quantity <= band.upTo);
-    const reference = { monthly: pro.monthly, eventFloor: event?.amount ?? null,
-      estimate: null, days: null, periods: null };
-    const start = addCalendarDays(startISO, 0);
-    const end = addCalendarDays(endISO, 0);
+    const reference = { estimate: null, days: null };
+    const start = addCalendarDays(startISO, 0), end = addCalendarDays(endISO, 0);
     if (!start || !end || end < start) return reference;
-    const days = Math.round((Date.parse(end + 'T00:00:00Z') -
+    reference.days = Math.round((Date.parse(end + 'T00:00:00Z') -
       Date.parse(start + 'T00:00:00Z')) / 86400000) + 1;
-    const periods = Math.ceil(days / CUSTOM_BILLING_DAYS);
-    reference.days = days;
-    reference.periods = periods;
-    // A single event day uses the same pack and deposit regardless of the entry point.
-    if (event) reference.estimate = days === 1 ? event.amount : Math.max(event.amount, pro.monthly * periods);
+    if (event && reference.days === 1) reference.estimate = event.amount;
     return reference;
   }
 
@@ -140,17 +114,6 @@
 
   function earliestRequestDate(quantity) {
     return addCalendarDays(franceTodayISO(), noticeDays(quantity));
-  }
-
-  // Inclusive civil dates: even a one-day rental is permitted.
-  function professionalRentalReference(monthlyPrice, startISO, endISO) {
-    const start = addCalendarDays(startISO, 0);
-    const end = addCalendarDays(endISO, 0);
-    if (!start || !end || end < start || !Number.isFinite(monthlyPrice) || monthlyPrice <= 0) return null;
-    const days = Math.round((Date.parse(end + 'T00:00:00Z') -
-      Date.parse(start + 'T00:00:00Z')) / 86400000) + 1;
-    const periods = Math.ceil(days / CUSTOM_BILLING_DAYS);
-    return { days, periods, estimate: monthlyPrice * periods };
   }
 
   function purchaseUnitPrice(quantity) {
@@ -197,7 +160,6 @@
     const fixedQuantityHint = form.querySelector('[data-i18n="order_fixed_quantity_note"]');
     const customQuantityHint = form.querySelector('[data-custom-quantity-hint]');
     const customPricingNotice = form.querySelector('[data-custom-pricing-notice]');
-    const standardProMinTermNote = form.querySelector('[data-pro-min-term-note]');
     const customNoMinTermNote = form.querySelector('[data-custom-no-min-term-note]');
     const targetGroup = form.querySelector('[data-event-purchase-date]');
     const targetInput = form.querySelector('[data-requested-date]');
@@ -278,7 +240,6 @@
       if (noticeHidden) noticeHidden.value = quantity ? String(days) : '';
       if (targetInput) targetInput.min = earliest;
       if (startInput) startInput.min = earliest;
-      const standardPro = offer.type === 'professional';
       const customRental = offer.type === 'custom_event' || offer.type === 'custom_professional';
       if (endInput) endInput.min = startInput?.value && startInput.value >= earliest
         ? startInput.value
@@ -287,7 +248,7 @@
       showError(endInput, dateError, '');
       showError(startInput, null, '');
 
-      if (standardPro || customRental) {
+      if (customRental) {
         const start = startInput?.value || '';
         const end = endInput?.value || '';
         if (!start) return false;
@@ -298,8 +259,7 @@
         }
         if (!end) return false;
         if (!addCalendarDays(end, 0) || end < start) {
-          showError(endInput, dateError,
-            translate('custom_rental_dates_order', 'La fin doit être le jour du début ou après.'));
+          showError(endInput, dateError, translate('custom_rental_dates_order', 'La fin doit être le jour du début ou après.'));
           return false;
         }
         return true;
@@ -336,13 +296,11 @@
 
     function refresh() {
       const offer = OFFER_CONFIG[offerSelect?.value];
-      const professional = offer?.type === 'professional';
       const customRental = offer?.type === 'custom_event' || offer?.type === 'custom_professional';
-      const usesRentalDates = professional || customRental;
+      const usesRentalDates = customRental;
       const dated = !!offer && !usesRentalDates;
       showElement(rentalGroup, usesRentalDates);
       showElement(targetGroup, dated);
-      showElement(standardProMinTermNote, professional);
       showElement(customNoMinTermNote, customRental);
       const eligibleRental = offer?.type === 'event' || usesRentalDates;
       showElement(rentalModeGroup, eligibleRental);
@@ -422,27 +380,14 @@
       const dayRate = customReference?.days === 1 && customReference.estimate != null;
       const eventRate = offer.type === 'event' || dayRate;
       // A one-day deposit is different. Wait for both dates before showing either estimate.
-      const awaitingDates = customRental && quantity <= 484 && !customReference?.days;
+      const awaitingDates = customRental && !customReference?.days;
       const caution = awaitingDates ? null : eventRate
         ? calculateEventDeposit(dayRate ? customReference.estimate : offer.price)
-        : (professional || customRental ? calculateDeposit(quantity) : 0);
+        : (customRental ? calculateDeposit(quantity) : 0);
       if (offer.type === 'event') {
         total = offer.price;
         label = translate('booking_event_estimate', 'Tarif événement : {price} (caution distincte)')
           .replace('{price}', format(total));
-      } else if (offer.type === 'professional') {
-        const reference = datesOk
-          ? professionalRentalReference(offer.monthlyPrice, startInput?.value, endInput?.value) : null;
-        total = reference?.estimate ?? null;
-        label = reference
-          ? translate('booking_pro_estimate',
-            '{monthly} / 30 jours commencés ; {periods} période(s) : {total}, hors caution, sur devis.')
-              .replace('{monthly}', format(offer.monthlyPrice))
-              .replace('{periods}', String(reference.periods))
-              .replace('{total}', format(total))
-          : translate('booking_pro_dates_pending',
-            '{monthly} / 30 jours commencés. Choisissez vos dates librement pour obtenir une estimation.')
-              .replace('{monthly}', format(offer.monthlyPrice));
       } else if (customRental) {
         if (customReference?.estimate != null) {
           total = customReference.estimate;
@@ -458,23 +403,11 @@
               recommendedPack.hidden = false;
             }
           }
-          label = dayRate
-            ? translate('day_price', 'Location à la journée · {price}').replace('{price}', format(total))
-            : translate('custom_rental_pro_estimate',
-            '{quantity} pochettes pendant {days} jour(s) : base estimée {price} (références Pro sur {periods} tranche(s) de 30 jours, avec plancher événementiel ; caution distincte, devis à confirmer).')
-            .replace('{quantity}', String(quantity))
-            .replace('{days}', String(customReference.days))
-            .replace('{periods}', String(customReference.periods))
-            .replace('{price}', format(total));
+          label = translate('day_price', 'Location à la journée · {price}').replace('{price}', format(total));
         } else if (awaitingDates) {
           label = translate('custom_rental_dates_pending',
             'Choisissez les dates pour estimer la location et la caution de vos {quantity} pochettes.')
             .replace('{quantity}', String(quantity));
-        } else if (customReference?.monthly != null) {
-          label = translate('custom_rental_pro_reference_pending',
-            '{quantity} pochettes, référence Pro {monthly}/30 jours. Prix final sur devis.')
-            .replace('{quantity}', String(quantity))
-            .replace('{monthly}', format(customReference.monthly));
         } else {
           label = translate('custom_rental_price_pending',
             'Location personnalisée : {quantity} pochettes, montant et conditions sur devis.')
@@ -558,7 +491,7 @@
       if (depositTiers) depositTiers.classList.toggle('d-none', eventRate);
       if (cautionHelp) cautionHelp.textContent = eventRate
         ? translate('caution_help_event', 'Event packages: refundable deposit of 25% of the base rental price, excluding staff and extras.')
-        : translate('caution_help_progressive', 'Pro and custom rentals: progressive deposit, refunded after inventory less justified deductions.');
+        : translate('caution_help_progressive', 'Other rentals: progressive deposit, refunded after inventory less justified deductions.');
       if (cautionDisplay && quantityOk && caution > 0) cautionDisplay.value = format(caution);
       if (payableGroup) payableGroup.classList.toggle('d-none',
         !eligibleRental || !quantityOk || !agentValid || estimatedOutlay === null);
@@ -566,15 +499,13 @@
           estimatedOutlay !== null) payableAmount.textContent = format(estimatedOutlay);
       if (packBaseHidden) packBaseHidden.value = valid && total != null ? total.toFixed(2) : '';
       if (pricingMethodHidden) pricingMethodHidden.value = valid && customRental
-        ? (customReference?.estimate != null
-          ? (dayRate ? 'Pack événementiel 1 jour, caution 25 %' : 'Reference Pro 30j + plancher evenementiel (estimation, devis requis)')
-          : 'Reference Pro informative, montant sur devis')
-        : valid && professional ? 'Pack Pro fixe, tranches de 30 jours commencées (estimation, devis requis)' : '';
+        ? (dayRate ? 'Pack journalier, caution 25 %' : 'Location sur devis, caution progressive')
+        : '';
       if (agentRateHidden) agentRateHidden.value = valid && withAgent ? AGENT_DAY_RATE.toFixed(2) : '';
       if (agentChargeHidden) agentChargeHidden.value = valid && withAgent ? agentCharge.toFixed(2) : '';
       if (agentExtrasHidden) agentExtrasHidden.value = valid && withAgent && outsideLyon
         ? 'Déplacement en supplément, logement si nécessaire : sur devis' : '';
-      // All rental totals are estimates only, subject to an accepted quote.
+      // A quote-only rental must never submit a priced total.
       if (totalHidden) totalHidden.value = valid && pricedSubtotal !== null
         ? pricedSubtotal.toFixed(2) : '';
       if (cautionHidden) cautionHidden.value = valid && caution !== null
@@ -589,7 +520,9 @@
       const legacy = {
         rental: 'event_essentiel', autonomous: 'event_essentiel',
         location_avec: 'event_essentiel', location_sans: 'event_essentiel',
-        abonnement: 'pro_starter', pro: 'pro_business',
+        abonnement: 'location_pro', pro: 'location_pro',
+        pro_education: 'location_pro', pro_starter: 'location_pro',
+        pro_business: 'location_pro', pro_entreprise: 'location_pro',
         custom: 'achat', special: 'location_particulier'
       };
       const offerKey = legacy[hash] || (OFFER_CONFIG[hash] ? hash : '');
@@ -597,6 +530,12 @@
       if (rentalMode && ['rental', 'location_avec'].includes(hash)) rentalMode.value = 'avec';
       if (rentalMode && ['autonomous', 'location_sans', 'special'].includes(hash)) rentalMode.value = 'sans';
       refresh();
+      const legacyQuantity = { pro_education: 92, pro_starter: 182, pro_business: 363,
+        pro_entreprise: 605, abonnement: 182, pro: 363 }[hash];
+      if (legacyQuantity && quantityInput) {
+        quantityInput.value = String(legacyQuantity);
+        refresh();
+      }
     }
 
     offerSelect?.addEventListener('change', refresh);
