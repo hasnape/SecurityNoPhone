@@ -265,7 +265,7 @@ build('grille-offres-2026.pdf', 'Grille des offres SecurityNoPhone 2026', [
              'Même grille pour tous, sans engagement minimum. 1er jour : tarif du pack. Jours 2 et 3 : 40 % du tarif initial chacun ; jours 4 à 7 : 20 % chacun ; dès le 8e jour : 5 % chacun. Exemple pour 182 pochettes : 1 j 189 €, 2 j 264,60 €, 3 j 340,20 €, 7 j 491,40 €, 30 j 708,75 € (hors caution et options).'),
     *section('3. Location sur mesure dès 10 pochettes, durée libre',
              '<b>Une journée.</b> Jusqu’à 484 pochettes, le tarif et la caution du plus petit pack couvrant le besoin s’appliquent, pour les particuliers comme pour les professionnels.',
-             '<b>Plusieurs jours.</b> Estimation immédiate selon le barème ci-dessus, jusqu’à 484 pochettes. Au-delà, prix sur devis. Le devis définitif confirme stock et logistique.'),
+             '<b>Au-delà de 484 pochettes.</b> Premier jour : 449 € + 0,93 € par pochette supplémentaire, sans plafond commercial. Exemple : 1 000 pochettes, 928,88 € pour un jour. Même dégressivité ensuite. Estimation immédiate ; le devis confirme stock et logistique.'),
     *section('4. Vente définitive - dès 50 pochettes'),
     table(['Quantité achetée', 'Prix unitaire TTC'],
           [['50-99','5,90 €'], ['100-299','5,50 €'], ['300 et plus','4,90 €']],

@@ -250,21 +250,26 @@ test('all multi-day requests within daily grid receive a degressive estimate', (
   }
 });
 
-test('larger-than-event volumes and absent dates keep price quote-only', () => {
-  const { fields: f, trigger, set } = boot('#location_pro');
-  set('#quantity', '500'); trigger('#quantity');
-  set('[data-end-date]', '2099-01-01'); trigger('[data-end-date]', 'change');
-  assert.equal(f['[data-total-value]'].value, '');
-  assert.match(f['[data-total-display]'].textContent, /sur devis/i);
-  set('#quantity', '606'); trigger('#quantity');
-  assert.equal(f['[data-total-value]'].value, '');
-  assert.match(f['[data-total-display]'].textContent, /sur devis/);
-  set('#quantity', '10'); trigger('#quantity');
-  set('[data-start-date]', ''); trigger('[data-start-date]', 'change');
-  assert.equal(f['[data-total-value]'].value, '');
-  assert.match(f['[data-total-display]'].textContent, /dates/);
-  assert.equal(f['[data-caution-value]'].value, '');
-  assert.equal(f['[data-caution-block]'].classList.contains('d-none'), true);
+test('larger volumes are estimated and absent dates clear the total', () => {
+  for (const profile of ['#location_particulier','#location_pro']) {
+    const { fields: f, trigger, set } = boot(profile);
+    set('[data-end-date]', '2099-01-01'); trigger('[data-end-date]', 'change');
+    for (const [qty, price, caution] of [['484','449.00','112.25'],['485','449.93','598.10'],['500','463.88','614.60'],['606','562.46','731.20'],['1000','928.88','1164.60']]) {
+      set('#quantity', qty); trigger('#quantity');
+      assert.equal(f['[data-total-value]'].value, price);
+      assert.equal(f['[data-caution-value]'].value, caution);
+    }
+    assert.match(f['[data-payable-estimate-amount]'].textContent, /2.?093,48/);
+    set('[data-end-date]', '2099-01-02'); trigger('[data-end-date]', 'change');
+    assert.equal(f['[data-total-value]'].value, '1300.43');
+    assert.equal(f['[data-caution-value]'].value, '1164.60');
+    assert.match(f['[data-pricing-method-value]'].value, /caution progressive/);
+    set('[data-start-date]', ''); trigger('[data-start-date]', 'change');
+    assert.equal(f['[data-total-value]'].value, '');
+    assert.match(f['[data-total-display]'].textContent, /dates/);
+    assert.equal(f['[data-caution-value]'].value, '');
+    assert.equal(f['[data-caution-block]'].classList.contains('d-none'), true);
+  }
 });
 
 test('agent option does not inflate the 25% event-pack deposit', () => {
@@ -297,19 +302,19 @@ test('daily packs use a 25% deposit and other rentals remain progressive', () =>
   set('#offerType', 'location_pro'); trigger('#offerType', 'change');
   set('#quantity','605'); trigger('#quantity');
   assert.equal(f['[data-caution-value]'].value, '730.10');
-  assert.equal(f['[data-total-value]'].value, '');
-  assert.equal(f['[data-payable-estimate-group]'].classList.contains('d-none'), true);
+  assert.equal(f['[data-total-value]'].value, '3790.33');
+  assert.equal(f['[data-payable-estimate-group]'].classList.contains('d-none'), false);
   set('#offerType', 'achat'); trigger('#offerType', 'change');
   assert.equal(f['[data-caution-value]'].value, '0.00');
   assert.equal(f['[data-payable-estimate-group]'].classList.contains('d-none'), true);
 });
 
-test('the displayed amount to plan is indicative and preserves unpriced custom volumes', () => {
+test('the displayed amount to plan supports large custom volumes', () => {
   const { fields: f, trigger, set } = boot('#location_pro');
   set('#quantity', '500'); trigger('#quantity');
-  assert.equal(f['[data-total-value]'].value, '');
+  assert.equal(f['[data-total-value]'].value, '3131.19');
   assert.equal(f['[data-caution-value]'].value, '614.60');
-  assert.equal(f['[data-payable-estimate-group]'].classList.contains('d-none'), true);
+  assert.equal(f['[data-payable-estimate-group]'].classList.contains('d-none'), false);
   set('#quantity', '182'); trigger('#quantity');
   assert.equal(f['[data-caution-value]'].value, '247.25');
   assert.equal(f['[data-payable-estimate-group]'].classList.contains('d-none'), false);

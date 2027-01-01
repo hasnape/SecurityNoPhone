@@ -8,7 +8,7 @@
     event_confort: { type: 'event', quantity: 182, price: 189 },
     event_grand: { type: 'event', quantity: 303, price: 299 },
     event_prestige: { type: 'event', quantity: 484, price: 449 },
-    // Custom rentals use a single daily grid; multi-day rentals are quote-only.
+    // Custom rentals use one daily grid, a duration discount and an uncapped volume extension.
     location_particulier: { type: 'custom_event' },
     location_pro: { type: 'custom_professional' },
     achat: { type: 'purchase', minQuantity: 50 },
@@ -68,6 +68,7 @@
     return 100 + 40 * Math.min(2, days - 1) +
       20 * Math.max(0, Math.min(4, days - 3)) + 5 * Math.max(0, days - 7);
   }
+  const EXTRA_POUCH_CENTS = 93;
   function customRentalReference(quantity, startISO, endISO) {
     if (!Number.isSafeInteger(quantity) || quantity < 10) return null;
     const event = CUSTOM_EVENT_FLOOR.find(band => quantity <= band.upTo);
@@ -77,7 +78,12 @@
     reference.days = Math.round((Date.parse(end + 'T00:00:00Z') -
       Date.parse(start + 'T00:00:00Z')) / 86400000) + 1;
     const percent = rentalDurationPercent(reference.days);
-    if (event && percent !== null) reference.estimate = event.amount * percent / 100;
+    // Extend Prestige at 0.93 EUR per additional unit. Round once to a cent.
+    const last = CUSTOM_EVENT_FLOOR[CUSTOM_EVENT_FLOOR.length - 1];
+    const baseCents = event ? event.amount * 100
+      : last.amount * 100 + (quantity - last.upTo) * EXTRA_POUCH_CENTS;
+    const scaled = percent === null ? null : baseCents * percent;
+    if (Number.isSafeInteger(scaled)) reference.estimate = Math.round(scaled / 100) / 100;
     return reference;
   }
 
@@ -385,7 +391,7 @@
       const customReference = customRental && quantityOk
         ? customRentalReference(quantity, startInput?.value, endInput?.value) : null;
       const dayRate = customReference?.days === 1 && customReference.estimate != null;
-      const eventRate = offer.type === 'event' || dayRate;
+      const eventRate = offer.type === 'event' || (dayRate && quantity <= 484);
       // A one-day deposit is different. Wait for both dates before showing either estimate.
       const awaitingDates = customRental && !customReference?.days;
       const caution = awaitingDates ? null : eventRate
@@ -410,7 +416,7 @@
               recommendedPack.hidden = false;
             }
           }
-          label = dayRate
+          label = dayRate && quantity <= 484
             ? translate('day_price', 'Location à la journée · {price}').replace('{price}', format(total))
             : translate('custom_rental_progressive_estimate', 'Location dégressive : {quantity} pochettes, {days} jours, {price} TTC hors caution. Prix définitif sur devis.')
               .replace('{quantity}', String(quantity)).replace('{days}', String(customReference.days))
@@ -510,7 +516,7 @@
           estimatedOutlay !== null) payableAmount.textContent = format(estimatedOutlay);
       if (packBaseHidden) packBaseHidden.value = valid && total != null ? total.toFixed(2) : '';
       if (pricingMethodHidden) pricingMethodHidden.value = valid && customRental
-        ? (dayRate ? 'Pack journalier, caution 25 %' : (customReference?.estimate != null ? 'Tarif journalier dégressif, caution progressive' : 'Location sur devis, caution progressive'))
+        ? (eventRate ? 'Pack journalier, caution 25 %' : (customReference?.estimate != null ? 'Tarif journalier dégressif, caution progressive' : 'Location sur devis, caution progressive'))
         : '';
       if (agentRateHidden) agentRateHidden.value = valid && withAgent ? AGENT_DAY_RATE.toFixed(2) : '';
       if (agentChargeHidden) agentChargeHidden.value = valid && withAgent ? agentCharge.toFixed(2) : '';

@@ -97,7 +97,7 @@ test('private/pro custom rental is accessible, priced from the common daily grid
   assert.match(order, /data-custom-no-min-term-note/);
   assert.doesNotMatch(order, /data-pro-min-term-note/);
   assert.match(calculator, /showElement\(rentalGroup, usesRentalDates\)/);
-  assert.match(calculator, /const eventRate = offer\.type === 'event' \|\| dayRate/);
+  assert.match(calculator, /const eventRate = offer\.type === 'event' \|\| \(dayRate && quantity <= 484\)/);
   assert.match(calculator, /calculateEventDeposit\(dayRate \? customReference\.estimate : offer\.price\)/);
   assert.match(calculator, /const eligibleRental = offer\?\.type === 'event' \|\| usesRentalDates/);
   assert.match(calculator, /label = translate\('custom_rental_price_pending'/);

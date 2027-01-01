@@ -143,12 +143,18 @@ test('custom reference uses approved daily grid and degressive additional days',
   assert.equal(customRentalReference(10, '2099-01-01', '2099-03-31').estimate, 465.75);
 });
 
-test('custom quote-only handling beyond available event benchmark and invalid inputs', () => {
+test('large volumes use the extended daily rate and invalid inputs remain unpriced', () => {
   assert.equal(customRentalReference(9, '2099-01-01', '2099-01-01'), null);
   assert.equal(customRentalReference(10.5, '2099-01-01', '2099-01-01'), null);
   const fiveHundred = customRentalReference(500, '2099-01-01', '2099-01-01');
-  assert.equal(fiveHundred.estimate, null);
-  assert.equal(customRentalReference(606, '2099-01-01', '2099-01-01').estimate, null);
+  assert.equal(fiveHundred.estimate, 463.88);
+  assert.equal(customRentalReference(485, '2099-01-01', '2099-01-01').estimate, 449.93);
+  assert.equal(customRentalReference(606, '2099-01-01', '2099-01-01').estimate, 562.46);
+  assert.equal(customRentalReference(1000, '2099-01-01', '2099-01-01').estimate, 928.88);
+  assert.equal(customRentalReference(1000, '2099-01-01', '2099-01-02').estimate, 1300.43);
+  assert.equal(customRentalReference(1000, '2099-01-01', '2099-01-07').estimate, 2415.09);
+  assert.equal(customRentalReference(10000, '2099-01-01', '2099-01-01').estimate, 9298.88);
+  assert.equal(customRentalReference(Number.MAX_SAFE_INTEGER, '2099-01-01', '2099-01-01').estimate, null);
   assert.equal(customRentalReference(10, '2099-01-02', '2099-01-01').estimate, null);
   assert.equal(customRentalReference(10, '', '').estimate, null);
   assert.equal(customRentalReference(10, '2099-01-01', '2099-01-01').days, 1);
