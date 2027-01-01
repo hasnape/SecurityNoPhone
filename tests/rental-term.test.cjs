@@ -103,13 +103,12 @@ test('agent price is EUR 100 incl. VAT per person and on-site day, up to 7 hours
 });
 
 test('custom rentals retain freely selectable quantity and duration and use a common daily grid', () => {
-  assert.equal(OFFER_CONFIG.location_particulier.type, 'custom_event');
-  assert.equal(OFFER_CONFIG.location_pro.type, 'custom_professional');
-  assert.equal(OFFER_CONFIG.location_particulier.quantity, undefined);
-  assert.equal(OFFER_CONFIG.location_pro.quantity, undefined);
-  assert.equal(OFFER_CONFIG.location_particulier.price, undefined);
-  assert.equal(OFFER_CONFIG.location_pro.monthlyPrice, undefined);
-  assert.match(source, /const customRental = offer\?\.type === 'custom_event' \|\| offer\?\.type === 'custom_professional'/);
+  assert.equal(OFFER_CONFIG.location_personnalisee.type, 'custom_rental');
+  assert.equal(OFFER_CONFIG.location_personnalisee.quantity, undefined);
+  assert.equal(OFFER_CONFIG.location_personnalisee.price, undefined);
+  assert.equal(OFFER_CONFIG.location_particulier, undefined);
+  assert.equal(OFFER_CONFIG.location_pro, undefined);
+  assert.match(source, /const customRental = offer\?\.type === 'custom_rental'/);
   assert.match(source, /const usesRentalDates = customRental/);
   assert.match(source, /quantityInput\.min = customRental \? '10'/);
   assert.match(source, /customRental && quantityInput\) quantityInput\.value = '10'/);

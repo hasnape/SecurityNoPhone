@@ -133,7 +133,7 @@ for filename, form_id in [('suivi.html', 'trackingForm'), ('index_es.html', 'con
         errors.append(f'{filename}: dedicated Formspree transport contract changed')
 checks.append('Dedicated Formspree endpoint for order, tracking and legacy contact forms')
 for value in ['event_mini', 'event_essentiel', 'event_confort', 'event_grand',
-              'event_prestige', 'location_particulier', 'location_pro', 'achat', 'special_event']:
+              'event_prestige', 'location_personnalisee', 'achat', 'special_event']:
     if f'value="{value}"' not in order:
         errors.append('Offer missing: ' + value)
 

@@ -266,6 +266,7 @@ build('grille-offres-2026.pdf', 'Grille des offres SecurityNoPhone 2026', [
     *section('3. Location sur mesure dès 10 pochettes, durée libre',
              '<b>Une journée.</b> Jusqu’à 484 pochettes, le tarif et la caution du plus petit pack couvrant le besoin s’appliquent, pour les particuliers comme pour les professionnels.',
              '<b>Au-delà de 484 pochettes.</b> Premier jour : 449 € + 0,93 € par pochette supplémentaire, sans plafond commercial. Exemple : 1 000 pochettes, 928,88 € pour un jour. Même dégressivité ensuite. Estimation immédiate ; le devis confirme stock et logistique.'),
+    p('<b>Grandes réservations : plus de 100 pochettes.</b> Réapprovisionnement étudié avec au moins 30 jours de préavis. Après vérification des délais et frais, le devis accepté et le règlement intégral de la prestation (hors caution distincte) confirment la réservation. Si nous ne pouvons pas assurer la prestation à la date convenue, remboursement intégral des sommes versées sous 14 jours, sans préjudice des droits légaux. Annulation client selon le devis et droits applicables.', SMALL),
     *section('4. Vente définitive - dès 50 pochettes'),
     table(['Quantité achetée', 'Prix unitaire TTC'],
           [['50-99','5,90 €'], ['100-299','5,50 €'], ['300 et plus','4,90 €']],

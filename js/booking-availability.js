@@ -5,7 +5,7 @@
     const model = form.querySelector('#pouchModel')?.value;
     const qty = Number(form.querySelector('#quantity')?.value);
     const event = offer?.startsWith('event_');
-    const rental = event || offer?.startsWith('pro_') || ['location_particulier','location_pro'].includes(offer);
+    const rental = event || offer?.startsWith('pro_') || ['location_personnalisee','location_particulier','location_pro'].includes(offer);
     if (!rental || !Number.isSafeInteger(qty) || qty < 1 || qty > 100000) return null;
     const first = form.querySelector(event ? '#requestedDate' : '#startDate');
     const last = event ? first : form.querySelector('#endDate');
@@ -20,7 +20,22 @@
     } else return null;
     return {p_start:first.value,p_end:last.value,p_window:windowQty,p_opaque:opaqueQty,p_openers:1};
   }
-  if (typeof module !== 'undefined') module.exports = {readRequest};
+  function replenishmentState(form, today = new Intl.DateTimeFormat('sv-SE', {
+    timeZone:'Europe/Paris', year:'numeric', month:'2-digit', day:'2-digit'
+  }).format(new Date())) {
+    const offer = form.querySelector('#offerType')?.value;
+    const qty = Number(form.querySelector('#quantity')?.value);
+    const event = offer?.startsWith('event_');
+    const rental = event || offer?.startsWith('pro_') || ['location_personnalisee','location_particulier','location_pro'].includes(offer);
+    if (!rental || !Number.isSafeInteger(qty) || qty <= 100) return null;
+    const first = form.querySelector(event ? '#requestedDate' : '#startDate')?.value;
+    const last = event ? first : form.querySelector('#endDate')?.value;
+    if (!first || !last || last < first) return null;
+    const lead = (Date.parse(first + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / 86400000;
+    if (!Number.isFinite(lead)) return null;
+    return lead >= 30 ? 'replenishment' : 'lead_time';
+  }
+  if (typeof module !== 'undefined') module.exports = {readRequest, replenishmentState};
   if (typeof document === 'undefined') return;
   document.addEventListener('DOMContentLoaded', () => {
     const form = document.querySelector('#orderForm'), panel = document.querySelector('#availabilityPanel'), status = document.querySelector('#availabilityStatus');
@@ -33,6 +48,8 @@
     function update() {
       const token=++sequence;
       clearTimeout(timer); controller?.abort();
+      const large = replenishmentState(form);
+      if (large) {render(large);return;}
       const args=readRequest(form);
       if (!args) {render('choose');return;}
       render('checking');
