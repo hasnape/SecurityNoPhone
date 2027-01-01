@@ -1,4 +1,4 @@
-# Référentiel commercial SecurityNoPhone — grille approuvée le 18 novembre 2026
+# Référentiel commercial SecurityNoPhone — grille approuvée le 18 novembre 2026, durée Pro révisée le 1er janvier 2027
 
 > Source unique des quantités et prix publics. Le propriétaire a validé les neuf formules ci-dessous et la vente à prix dégressif. Montants affichés en euros TTC, indicatifs jusqu'à acceptation d'un devis. Toute demande commerciale exige un préavis de **5 jours calendaires minimum jusqu’à 100 pochettes incluses sous réserve de disponibilité, puis 30 jours minimum dès 101**, **y compris les achats**. Le formulaire Formspree n'encaisse aucun paiement et ne confirme pas une réservation.
 
@@ -18,25 +18,25 @@ La grille commerciale PDF `documents/support/grille-offres-2026.pdf` présente d
 
 Une journée d'utilisation ; expédition préalable et restitution après l'événement, calendrier précis défini au devis. Aucune présence d'agent incluse dans les forfaits. **Option avec agent : 100 € TTC par agent et par journée d’intervention, pour 7 heures maximum** (même tarif pour une intervention plus courte). Pour plusieurs journées ou plusieurs agents, multiplier 100 € par le nombre d’agents et de journées. La disponibilité reste soumise à validation. **Hors de Lyon (commune)**, les frais de déplacement et, si un hébergement est nécessaire, les frais de logement sont en supplément, évalués sur devis avant accord.
 
-Cette offre **ponctuelle** est distincte des contrats professionnels à engagement minimum trois mois. Ne pas appliquer automatiquement aux événements la règle des trois mois.
+Cette offre **ponctuelle** (une journée) reste distincte des packs professionnels à tarif mensuel, sans durée minimale.
 
-## 2. Professionnels — mise à disposition pendant trois mois minimum
+## 2. Professionnels — durée libre, sans engagement minimum
 
-| Formule | Pochettes | Mensualité | Référence trois mois |
-| --- | ---: | ---: | ---: |
-| Éducation | 92 | 69 € | 207 € |
-| Starter | 182 | 119 € | 357 € |
-| Business | 363 | 229 € | 687 € |
-| Entreprise | 605 | 349 € | 1 047 € |
+| Formule | Pochettes | Tarif par tranche de 30 jours commencée |
+| --- | ---: | ---: |
+| Éducation | 92 | 69 € |
+| Starter | 182 | 119 € |
+| Business | 363 | 229 € |
+| Entreprise | 605 | 349 € |
 
-Le client garde les pochettes pendant toute la durée convenue et les restitue à la fin du contrat. **Trois mois calendaires minimum** (date de retour incluse), facturation et renouvellement définis au devis. Les anciennes offres à 150/390 € par jour, 20 €/mois et 60 €/mois ne sont plus présentées comme des offres souscriptibles.
+Le client garde les pochettes pendant toute la durée convenue et les restitue à la fin du contrat. **Aucune durée minimale** : début et fin inclusifs, une journée possible, tarif mensuel inchangé par tranche de 30 jours commencée. Facturation et renouvellement définis au devis. Le client expédie le matériel sous 48 h après la fin et conserve la preuve de dépôt. Les anciennes offres à 150/390 € par jour, 20 €/mois et 60 €/mois ne sont plus présentées comme des offres souscriptibles.
 
 ## 2 bis. Location personnalisée — particulier et professionnel (à partir de 10 pochettes, durée libre)
 
-La location personnalisée **ne remplace pas les neuf packs standards à quantité fixe**. Elle permet de choisir librement **une quantité entière à partir de 10 pochettes** et la période de location souhaitée **sans durée minimale contractuelle**. La durée peut être d'une journée (mêmes dates de début et de fin) ou davantage. Le minimum de 50 unités concerne uniquement l'achat définitif. La durée de trois mois minimum concerne uniquement les **packs Pro standards**, pas l'offre personnalisée.
+La location personnalisée **ne remplace pas les neuf packs standards à quantité fixe**. Elle permet de choisir librement **une quantité entière à partir de 10 pochettes** et la période de location souhaitée **sans durée minimale contractuelle**. La durée peut être d'une journée (mêmes dates de début et de fin) ou davantage. Le minimum de 50 unités concerne uniquement l'achat définitif. Les packs Pro standards et les locations personnalisées ont une durée libre.
 
 - **Particulier :** date de début respectant le préavis du § 6 et date de fin choisie librement (égale ou postérieure au début). Aucun engagement minimal de durée pour la location personnalisée ; matériel envoyé et rendu selon les modalités du devis.
-- **Professionnel :** minimum **10 pochettes** avec date de début respectant le préavis du § 6 et fin librement choisie (égale ou postérieure au début). **Aucune durée minimale de location n'est imposée pour cette offre personnalisée**, à la différence des packs Pro standards.
+- **Professionnel :** minimum **10 pochettes** avec date de début respectant le préavis du § 6 et fin librement choisie (égale ou postérieure au début). **Aucune durée minimale de location n'est imposée pour cette offre personnalisée**.
 - **Une seule journée, de 10 à 484 pochettes**. Pour les deux profils, appliquer le prix du plus petit pack événementiel couvrant la quantité et sa caution de 25 % hors agent et suppléments. Le délai dépend de la quantité demandée. Par exemple, pour 100 pochettes sur mesure, la référence Confort donne 189 € plus 47,25 € de caution, à partir de J+5 selon disponibilité. Le pack fixe de 182 pochettes reste à J+30.
 - Pour les deux profils sur plusieurs jours : **estimation personnalisée issue des références Pro validées**, selon la quantité (dès 10), la durée choisie, le stock et les modalités logistiques. **Cette estimation n'est pas un tarif ferme** : disponibilité, colis, éventuels frais exceptionnels et montant final sont confirmés par devis. Ne pas garantir qu'une location personnalisée soit moins chère que le pack standard correspondant.
 - **Tranches de quantité de référence Pro** : 10–92 pochettes → 69 € par tranche de 30 jours ; 93–182 → 119 € ; 183–363 → 229 € ; 364–605 → 349 €. Chaque tranche de 30 jours *commencée* est comptabilisée à titre indicatif, sans imposer de durée minimum de location.
@@ -63,7 +63,7 @@ Le client devient propriétaire des pochettes. Vente avec ou sans personnalisati
 - Événements et contrats professionnels : **un acheminement initial standard et un retour final standard prépayé**, en Locker ou Point Relais Mondial Relay (France métropolitaine, selon couverture de la prestation). Une étiquette de retour est fournie ; client dépose le colis de retour dans le réseau compatible.
 - Achat : livraison standard Mondial Relay selon le colis compatible confirmé au devis ; pas de retour commercial prépayé inclus systématiquement pour une vente définitive.
 - **Le poids, le volume, les limites des casiers et le nombre de colis sont vérifiés avant devis ferme**, particulièrement pour 303, 363, 484 et 605 pochettes. Si le matériel nécessite plusieurs colis ou une prestation spéciale, le surcoût est chiffré et accepté avant réservation ; ne jamais promettre un seul colis quelle que soit la quantité.
-- Les agents sont une option en supplément à **100 € TTC par agent et par journée d’intervention (jusqu’à 7 heures)**. Les déplacements du personnel en dehors de Lyon et les logements nécessaires sont facturés **en supplément, sur devis**, jamais estimés automatiquement sans adresse. Le forfait sans agent reste inchangé. Pour les contrats Pro, le prix de base affiché constitue une référence minimum de trois mois, à ajuster selon la durée réelle et les interventions demandées.
+- Les agents sont une option en supplément à **100 € TTC par agent et par journée d’intervention (jusqu’à 7 heures)**. Les déplacements du personnel en dehors de Lyon et les logements nécessaires sont facturés **en supplément, sur devis**, jamais estimés automatiquement sans adresse. Le forfait sans agent reste inchangé. Pour les contrats Pro, le prix de base affiché est une estimation par tranche de 30 jours commencée et les interventions demandées sont chiffrées séparément.
 - Les disponibilités reposent sur le calendrier d'affectation des lots ; ne pas attribuer le même stock à plusieurs événements se chevauchant.
 
 ## 5. Caution, remplacement et usure
@@ -84,13 +84,13 @@ Le client devient propriétaire des pochettes. Vente avec ou sans personnalisati
 - La caution reste **distincte du prix de la location**, remboursable après inventaire, sous réserve des déductions justifiées et acceptées contractuellement. Une simulation peut afficher **loyer estimé + agents estimés + caution** comme montant indicatif à prévoir avant restitution, sans le présenter comme un paiement, une réservation ou un montant final contractuel.
 - Pochette manquante ou abîmée hors usure normale, imputable au client : prix unitaire de vente du lot loué, soit **5,90 €** si moins de 100 unités, **5,50 €** de 100 à 299, **4,90 €** dès 300. Usage normal : sans facturation.
 - Aucune double facturation : la somme retenue sur caution vient en déduction du remplacement réellement dû. Les dispositifs magnétiques perdus ou abîmés nécessitent une grille de remplacement propre, expressément prévue au devis.
-- État initial, inventaire, éventuelles photos et retour contrôlés. Restitution et délais détaillés contractuellement.
+- État initial, inventaire et retour contrôlés. Dépôt du matériel au transporteur dans les 48 h après la fin convenue ; conserver la preuve de dépôt. Aucun supplément pour un retard imputable au transporteur. Retard imputable au client : modalités éventuelles uniquement au devis accepté.
 
 ## 6. Réservation et préavis par quantité au 21 décembre 2026
 
 - De 1 à 100 pochettes incluses, la première date admissible est J+5, sous réserve de disponibilité. À partir de 101 pochettes, elle est à J+30 minimum.
 - Compter les jours calendaires en Europe/Paris. Utiliser le total demandé, tous modèles confondus. Vérifier séparément les quantités disponibles avec et sans fenêtre et les possibilités de transport.
-- Appliquer le délai à la date d’événement ou d’intervention, de début de location ou de livraison souhaitée pour un achat. La durée minimale de trois mois calendaires reste limitée aux packs Pro fixes. La location sur mesure reste possible dès 10 unités pour une journée ou plus.
+- Appliquer le délai à la date d’événement ou d’intervention, de début de location ou de livraison souhaitée pour un achat. Les packs Pro fixes n’imposent aucune durée minimale ; début et fin peuvent être égaux. La location sur mesure reste possible dès 10 unités pour une journée ou plus.
 - Ces contrôles sont **côté navigateur seulement** : une demande peut techniquement être envoyée directement à Formspree, qui ne bloque pas ces délais. Contrôle humain obligatoire avant tout accord ; ne pas prétendre à une enforcement serveur.
 - Les dates et quantités sont **demandées**, jamais garanties automatiquement. Confirmation par devis accepté et disponibilité après vérification.
 
@@ -107,5 +107,5 @@ Le client devient propriétaire des pochettes. Vente avec ou sans personnalisati
 
 - Réviser juridiquement les CGV et remplacer le PDF historique `Mention legale/3_CGV.pdf` avant de le présenter comme actuel. Vérifier rétractation, responsabilité, conditions de caution et règles des contrats professionnels.
 - Peser les kits et vérifier les limites de Mondial Relay, ainsi que le nombre de déverrouilleurs nécessaires par lot, avant engagement client.
-- Valider par tests navigateur le formulaire : sélection fixe des 9 forfaits, achat 50 unités, J+4 rejeté puis J+5 admis à 100, J+29 rejeté puis J+30 admis à 101, fin de contrat à 3 mois minimum, traductions FR/EN/DE/AR, RTL, retour des lots.
+- Valider par tests navigateur le formulaire : sélection fixe des 9 forfaits, achat 50 unités, J+4 rejeté puis J+5 admis à 100, J+29 rejeté puis J+30 admis à 101, fin de contrat le jour du début ou après, tranches de 30 jours commencées, traductions FR/EN/DE/AR, RTL, retour des lots.
 - Vérifier la réception Formspree par envoi de test non client (après autorisation du compte), la navigation mobile, et les fichiers PDF de support.

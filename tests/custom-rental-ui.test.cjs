@@ -206,17 +206,23 @@ test('one-day custom rental accepted for private customers and professionals', (
   }
 });
 
-test('three-calendar-month requirement remains only on standard professional packages', () => {
+test('standard professional packs allow one day and calculate full started 30-day blocks', () => {
   const { fields: f, trigger, set } = boot();
   set('#offerType', 'pro_education'); trigger('#offerType', 'change');
   set('[data-start-date]', '2099-01-01'); trigger('[data-start-date]', 'change');
-  set('[data-end-date]', '2099-01-02'); trigger('[data-end-date]', 'change');
+  for (const [end, price] of [['2099-01-01','69.00'],['2099-01-30','69.00'],['2099-01-31','138.00'],['2099-03-31','207.00']]) {
+    set('[data-end-date]', end); trigger('[data-end-date]', 'change');
+    assert.equal(f['[data-end-date]'].validationMessage, '');
+    assert.equal(f['[data-end-date]'].min, '2099-01-01');
+    assert.equal(f['[data-total-value]'].value, price);
+    assert.equal(f['[data-pack-base-value]'].value, price);
+    assert.equal(f['[data-caution-value]'].value, '133.70');
+    assert.match(f['[data-pricing-method-value]'].value, /Pack Pro fixe/);
+  }
+  set('[data-end-date]', '2098-12-31'); trigger('[data-end-date]', 'change');
   assert.notEqual(f['[data-end-date]'].validationMessage, '');
-  assert.equal(f['[data-end-date]'].min, '2099-03-31');
-  set('[data-end-date]', '2099-03-31'); trigger('[data-end-date]', 'change');
-  assert.equal(f['[data-end-date]'].validationMessage, '');
+  assert.equal(f['[data-total-value]'].value, '');
 });
-
 test('custom pricing follows Pro quantity bands and never undercuts comparable event package', () => {
   const cases = [
     [10, '69.00'], [49, '69.00'], [50, '109.00'], [92, '109.00'],
@@ -291,7 +297,7 @@ test('event packs use a 25% deposit and Pro packs remain progressive', () => {
   }
   set('#offerType', 'pro_entreprise'); trigger('#offerType', 'change');
   assert.equal(f['[data-caution-value]'].value, '730.10');
-  assert.equal(f['[data-total-value]'].value, '');
+  assert.equal(f['[data-total-value]'].value, '1047.00');
   assert.match(f['[data-payable-estimate-amount]'].textContent, /1.?777,10/);
   set('#offerType', 'achat'); trigger('#offerType', 'change');
   assert.equal(f['[data-caution-value]'].value, '0.00');

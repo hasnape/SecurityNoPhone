@@ -53,7 +53,7 @@ class SecurityNoPhoneOffers2026(unittest.TestCase):
         self.assertIn("const DEPOSIT_TIERS = Object.freeze(", script)
         self.assertIn("function calculateDeposit(quantity)", script)
         self.assertIn("function earliestRequestDate(quantity)", script)
-        self.assertIn("function minimumRentalEndDate(startValue)", script)
+        self.assertIn("function professionalRentalReference(monthlyPrice, startISO, endISO)", script)
         self.assertIn("function purchaseUnitPrice(quantity)", script)
         self.assertIn("targetInput.required = dated", script)
         self.assertIn("startInput.required = usesRentalDates", script)
@@ -68,7 +68,7 @@ class SecurityNoPhoneOffers2026(unittest.TestCase):
             "booking_too_soon", "booking_date_required", "booking_event_estimate",
             "booking_pro_estimate", "booking_purchase_estimate",
             "booking_requested_date_label", "rental_min_term_info",
-            "order_dates_min_three_months", "offer_quote_only",
+            "order_dates_range", "booking_pro_dates_pending", "offer_quote_only",
             "offer_location_particulier", "offer_location_pro",
             "custom_rental_price_pending", "custom_rental_agent_price_pending",
             "custom_rental_quantity_help", "custom_rental_section_title",
@@ -111,7 +111,7 @@ class SecurityNoPhoneOffers2026(unittest.TestCase):
         self.assertIn("const professional = offer?.type === 'professional';", script)
         self.assertIn("const usesRentalDates = professional || customRental", script)
         self.assertIn("showElement(rentalGroup, usesRentalDates)", script)
-        self.assertIn("if (standardPro) {", script)
+        self.assertIn("if (standardPro || customRental) {", script)
         self.assertIn('data-custom-no-min-term-note', form)
         self.assertIn('data-pro-min-term-note', form)
         self.assertIn("customRental && quantityInput) quantityInput.value = '10'", script)
@@ -145,9 +145,9 @@ class SecurityNoPhoneOffers2026(unittest.TestCase):
                 version = "20261221-devis-v1"
                 self.assertIn(f"js/main.js?v={version}", html)
                 self.assertIn(f"style.css?v={'20261225-booking-v1' if name == 'commande' else version}", html)
-                translation_version = "20261225-booking-v1" if name in ("commande", "confidentialite") else "20261223-real-media-v1"
+                translation_version = "20270101-pro-flex-v1"
                 self.assertIn(f"js/translations.js?v={translation_version}", html)
-        self.assertIn("js/order-form.js?v=20261221-devis-v1", PAGES["commande.html"])
+        self.assertIn("js/order-form.js?v=20270101-pro-flex-v1", PAGES["commande.html"])
 
     def test_retired_three_day_and_old_price_offers_not_in_current_pages(self):
         for name in ("index.html", "solutions.html", "support.html", "cgv.html", "commande.html"):

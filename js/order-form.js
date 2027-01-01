@@ -8,10 +8,10 @@
     event_confort: { type: 'event', quantity: 182, price: 189 },
     event_grand: { type: 'event', quantity: 303, price: 299 },
     event_prestige: { type: 'event', quantity: 484, price: 449 },
-    pro_education: { type: 'professional', quantity: 92, monthlyPrice: 69, minMonths: 3 },
-    pro_starter: { type: 'professional', quantity: 182, monthlyPrice: 119, minMonths: 3 },
-    pro_business: { type: 'professional', quantity: 363, monthlyPrice: 229, minMonths: 3 },
-    pro_entreprise: { type: 'professional', quantity: 605, monthlyPrice: 349, minMonths: 3 },
+    pro_education: { type: 'professional', quantity: 92, monthlyPrice: 69 },
+    pro_starter: { type: 'professional', quantity: 182, monthlyPrice: 119 },
+    pro_business: { type: 'professional', quantity: 363, monthlyPrice: 229 },
+    pro_entreprise: { type: 'professional', quantity: 605, monthlyPrice: 349 },
     // Custom rentals use transparent indicative benchmarks from the approved Pro and event grids.
     location_particulier: { type: 'custom_event' },
     location_pro: { type: 'custom_professional' },
@@ -58,8 +58,8 @@
   const AGENT_DAY_RATE = 100; // EUR per agent per on-site day, up to 7 hours (flat fee).
   const MAX_AGENT_HOURS = 7;
 
-  // Fixed Pro packages are 3-month commitments. These monthly reference prices
-  // inform custom rentals but never change the fixed-pack contract.
+  // Approved monthly reference prices for Pro packs and custom rentals.
+  // Fixed Pro packs have no minimum term; each started 30-day block is billed.
   const CUSTOM_PRO_REFERENCE = Object.freeze([
     { upTo: 92, monthly: 69 },
     { upTo: 182, monthly: 119 },
@@ -142,19 +142,15 @@
     return addCalendarDays(franceTodayISO(), noticeDays(quantity));
   }
 
-  // Three full calendar months, with the return date counted in the rental.
-  function minimumRentalEndDate(startValue) {
-    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(startValue || '');
-    if (!match) return null;
-    const year = Number(match[1]), month = Number(match[2]) - 1, day = Number(match[3]);
-    const start = new Date(Date.UTC(year, month, day));
-    if (start.getUTCFullYear() !== year || start.getUTCMonth() !== month ||
-        start.getUTCDate() !== day) return null;
-    const nextMonth = month + 3;
-    const lastDay = new Date(Date.UTC(year, nextMonth + 1, 0)).getUTCDate();
-    const anniversary = new Date(Date.UTC(year, nextMonth, Math.min(day, lastDay)));
-    anniversary.setUTCDate(anniversary.getUTCDate() - 1);
-    return anniversary.toISOString().slice(0, 10);
+  // Inclusive civil dates: even a one-day rental is permitted.
+  function professionalRentalReference(monthlyPrice, startISO, endISO) {
+    const start = addCalendarDays(startISO, 0);
+    const end = addCalendarDays(endISO, 0);
+    if (!start || !end || end < start || !Number.isFinite(monthlyPrice) || monthlyPrice <= 0) return null;
+    const days = Math.round((Date.parse(end + 'T00:00:00Z') -
+      Date.parse(start + 'T00:00:00Z')) / 86400000) + 1;
+    const periods = Math.ceil(days / CUSTOM_BILLING_DAYS);
+    return { days, periods, estimate: monthlyPrice * periods };
   }
 
   function purchaseUnitPrice(quantity) {
@@ -285,7 +281,7 @@
       const standardPro = offer.type === 'professional';
       const customRental = offer.type === 'custom_event' || offer.type === 'custom_professional';
       if (endInput) endInput.min = startInput?.value && startInput.value >= earliest
-        ? (standardPro ? (minimumRentalEndDate(startInput.value) || earliest) : startInput.value)
+        ? startInput.value
         : earliest;
       showError(targetInput, targetError, '');
       showError(endInput, dateError, '');
@@ -302,18 +298,9 @@
         }
         if (!end) return false;
         if (!addCalendarDays(end, 0) || end < start) {
-          showError(endInput, dateError, customRental
-            ? translate('custom_rental_dates_order', 'La fin doit être le jour du début ou après.')
-            : translate('order_dates_range', 'La date de fin doit être après le début.'));
+          showError(endInput, dateError,
+            translate('custom_rental_dates_order', 'La fin doit être le jour du début ou après.'));
           return false;
-        }
-        if (standardPro) {
-          const minEnd = minimumRentalEndDate(start);
-          if (!minEnd || end < minEnd) {
-            showError(endInput, dateError, translate('order_dates_min_three_months',
-              'Location : trois mois calendaires minimum.'));
-            return false;
-          }
         }
         return true;
       }
@@ -444,11 +431,18 @@
         label = translate('booking_event_estimate', 'Tarif événement : {price} (caution distincte)')
           .replace('{price}', format(total));
       } else if (offer.type === 'professional') {
-        total = offer.monthlyPrice * offer.minMonths;
-        label = translate('booking_pro_estimate',
-          '{monthly} / mois ; minimum 3 mois : {total}, hors caution')
-          .replace('{monthly}', format(offer.monthlyPrice))
-          .replace('{total}', format(total));
+        const reference = datesOk
+          ? professionalRentalReference(offer.monthlyPrice, startInput?.value, endInput?.value) : null;
+        total = reference?.estimate ?? null;
+        label = reference
+          ? translate('booking_pro_estimate',
+            '{monthly} / 30 jours commencés ; {periods} période(s) : {total}, hors caution, sur devis.')
+              .replace('{monthly}', format(offer.monthlyPrice))
+              .replace('{periods}', String(reference.periods))
+              .replace('{total}', format(total))
+          : translate('booking_pro_dates_pending',
+            '{monthly} / 30 jours commencés. Choisissez vos dates librement pour obtenir une estimation.')
+              .replace('{monthly}', format(offer.monthlyPrice));
       } else if (customRental) {
         if (customReference?.estimate != null) {
           total = customReference.estimate;
@@ -575,14 +569,13 @@
         ? (customReference?.estimate != null
           ? (dayRate ? 'Pack événementiel 1 jour, caution 25 %' : 'Reference Pro 30j + plancher evenementiel (estimation, devis requis)')
           : 'Reference Pro informative, montant sur devis')
-        : '';
+        : valid && professional ? 'Pack Pro fixe, tranches de 30 jours commencées (estimation, devis requis)' : '';
       if (agentRateHidden) agentRateHidden.value = valid && withAgent ? AGENT_DAY_RATE.toFixed(2) : '';
       if (agentChargeHidden) agentChargeHidden.value = valid && withAgent ? agentCharge.toFixed(2) : '';
       if (agentExtrasHidden) agentExtrasHidden.value = valid && withAgent && outsideLyon
         ? 'Déplacement en supplément, logement si nécessaire : sur devis' : '';
-      // Fixed Pro prices are a 3-month reference, not the final amount for longer
-      // terms. Custom rental totals are estimates only, subject to an accepted quote.
-      if (totalHidden) totalHidden.value = valid && pricedSubtotal !== null && offer.type !== 'professional'
+      // All rental totals are estimates only, subject to an accepted quote.
+      if (totalHidden) totalHidden.value = valid && pricedSubtotal !== null
         ? pricedSubtotal.toFixed(2) : '';
       if (cautionHidden) cautionHidden.value = valid && caution !== null
         ? caution.toFixed(2) : '';

@@ -36,7 +36,7 @@ test('rental options with and without staff exist for a selected package', () =>
   assert.match(calculator, /showElement\(agentGroup, withAgent\)/);
   assert.match(calculator, /calculateAgentCharge\(agentCount, interventionDays\)/);
   assert.match(calculator, /agentZoneInput\?\.value === 'hors_lyon'/);
-  assert.match(calculator, /valid && pricedSubtotal !== null && offer\.type !== 'professional'/);
+  assert.match(calculator, /valid && pricedSubtotal !== null/);
   assert.match(home, /href="commande\.html#location_avec"/);
   assert.match(home, /href="commande\.html#location_sans"/);
   assert.match(calculator, /location_avec: 'event_essentiel'/);

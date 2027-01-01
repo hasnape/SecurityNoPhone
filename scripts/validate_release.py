@@ -149,8 +149,8 @@ calculator = (ROOT / 'js/order-form.js').read_text()
 rates = {
     'event_mini': r"event_mini:\s*\{\s*type:\s*'event',\s*quantity:\s*49,\s*price:\s*69\s*\}",
     'event_prestige': r"event_prestige:\s*\{\s*type:\s*'event',\s*quantity:\s*484,\s*price:\s*449\s*\}",
-    'pro_education': r"pro_education:\s*\{\s*type:\s*'professional',\s*quantity:\s*92,\s*monthlyPrice:\s*69,\s*minMonths:\s*3\s*\}",
-    'pro_entreprise': r"pro_entreprise:\s*\{\s*type:\s*'professional',\s*quantity:\s*605,\s*monthlyPrice:\s*349,\s*minMonths:\s*3\s*\}",
+    'pro_education': r"pro_education:\s*\{\s*type:\s*'professional',\s*quantity:\s*92,\s*monthlyPrice:\s*69\s*\}",
+    'pro_entreprise': r"pro_entreprise:\s*\{\s*type:\s*'professional',\s*quantity:\s*605,\s*monthlyPrice:\s*349\s*\}",
     'purchase_minimum': r"achat:\s*\{\s*type:\s*'purchase',\s*minQuantity:\s*50\s*\}",
     'short_notice': r'const SHORT_NOTICE_DAYS = 5;',
     'quantity_limit': r'const SHORT_NOTICE_LIMIT = 100;',
@@ -163,10 +163,10 @@ rates = {
     'deposit_300_plus': r'upTo: Infinity, cents: 110',
     'purchase_tiers': r'function purchaseUnitPrice\(quantity\)',
     'dates_start': r'function earliestRequestDate\(quantity\)',
-    'dates_duration': r'function minimumRentalEndDate\(startValue\)',
+    'dates_duration': r'function professionalRentalReference\(monthlyPrice, startISO, endISO\)',
     'target_date_required': r'targetInput\.required = dated',
     'rental_dates_required': r'endInput\.required = usesRentalDates',
-    'fixed_three_month_condition': r'if \(standardPro\):?',
+    'professional_flexible_duration': r'if \(standardPro \|\| customRental\)',
     'custom_quantity_minimum': r"quantityInput\.min = customRental \? '10'",
     'custom_quantity_validation': r"quantity < 10",
     'custom_duration_no_minimum': r'custom_rental_dates_order',
@@ -212,7 +212,7 @@ custom_rental_test_result = run(['node', '--test', 'tests/custom-rental-ui.test.
 checks.append('Private/business custom rentals: DOM-like simulation, pricing and dates')
 checks.append('Recovered commercial modules: packs, simulation, agent modes and tracking')
 rental_test_result = run(['node', '--test', 'tests/rental-term.test.cjs'])
-checks.append('Three-month fixed professional minimum, flexible custom periods and quote-only regression tests')
+checks.append('Flexible professional and custom periods, started 30-day Pro blocks and quote-only regression tests')
 run(['node', '--test', 'tests/booking-availability.test.cjs'])
 checks.append('Booking request model, mixed quantities, event and rental dates')
 run(['node', '--test', 'tests/booking-admin-api.test.cjs'])

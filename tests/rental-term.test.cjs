@@ -10,10 +10,10 @@ const begin = source.indexOf('  const OFFER_CONFIG = Object.freeze(');
 const end = source.indexOf('  function showElement(', begin);
 assert.ok(begin > 0 && end > begin, 'Source pricing/date functions must be accessible');
 const funcs = vm.runInNewContext(source.slice(begin, end) +
-  '\n({ OFFER_CONFIG, NOTICE_DAYS, EVENT_DEPOSIT_PERCENT, calculateEventDeposit, DEPOSIT_TIERS, calculateDeposit, AGENT_DAY_RATE, MAX_AGENT_HOURS, CUSTOM_PRO_REFERENCE, CUSTOM_EVENT_FLOOR, CUSTOM_BILLING_DAYS, customRentalReference, calculateAgentCharge, addCalendarDays, franceTodayISO, earliestRequestDate, minimumRentalEndDate, purchaseUnitPrice, replacementUnitPrice });');
+  '\n({ OFFER_CONFIG, NOTICE_DAYS, EVENT_DEPOSIT_PERCENT, calculateEventDeposit, DEPOSIT_TIERS, calculateDeposit, AGENT_DAY_RATE, MAX_AGENT_HOURS, CUSTOM_PRO_REFERENCE, CUSTOM_EVENT_FLOOR, CUSTOM_BILLING_DAYS, customRentalReference, calculateAgentCharge, addCalendarDays, franceTodayISO, earliestRequestDate, professionalRentalReference, purchaseUnitPrice, replacementUnitPrice });');
 const { OFFER_CONFIG, NOTICE_DAYS, EVENT_DEPOSIT_PERCENT, calculateEventDeposit, DEPOSIT_TIERS, calculateDeposit, AGENT_DAY_RATE, MAX_AGENT_HOURS, CUSTOM_PRO_REFERENCE, CUSTOM_EVENT_FLOOR, CUSTOM_BILLING_DAYS, customRentalReference, calculateAgentCharge,
         addCalendarDays, franceTodayISO, earliestRequestDate,
-        minimumRentalEndDate, purchaseUnitPrice, replacementUnitPrice } = funcs;
+        professionalRentalReference, purchaseUnitPrice, replacementUnitPrice } = funcs;
 
 test('Calendar notice depends on quantity from the Paris date', () => {
   assert.equal(NOTICE_DAYS, 30);
@@ -30,10 +30,15 @@ test('invalid dates and day-month rollover are handled', () => {
     assert.equal(addCalendarDays(input, 30), null);
   }
 });
-test('three full calendar months for professional contract (return included)', () => {
-  assert.equal(minimumRentalEndDate('2026-11-18'), '2027-02-17');
-  assert.equal(minimumRentalEndDate('2027-01-31'), '2027-04-29');
-  assert.equal(minimumRentalEndDate('2027-02-01'), '2027-04-30');
+test('fixed professional pack bills every started 30-day period, one day allowed', () => {
+  for (const [end, periods, amount] of [['2099-01-01',1,119],['2099-01-30',1,119],['2099-01-31',2,238],['2099-03-31',3,357],['2099-04-01',4,476]]) {
+    const result = professionalRentalReference(119,'2099-01-01',end);
+    assert.equal(result.periods, periods);
+    assert.equal(result.estimate, amount);
+  }
+  assert.equal(professionalRentalReference(119,'2099-01-02','2099-01-01'), null);
+  assert.equal(professionalRentalReference(119,'','2099-01-01'), null);
+  assert.equal(professionalRentalReference(119,'2027-02-31','2027-03-01'), null);
 });
 test('approved event prices and quantities cannot drift', () => {
   const expected = [
@@ -47,7 +52,7 @@ test('approved event prices and quantities cannot drift', () => {
     assert.equal(OFFER_CONFIG[key].price, price);
   });
 });
-test('approved professional monthly prices/quantities and minimum commitment', () => {
+test('approved professional monthly prices/quantities and no minimum commitment', () => {
   const expected = [
     ['pro_education', 92, 69], ['pro_starter', 182, 119],
     ['pro_business', 363, 229], ['pro_entreprise', 605, 349]
@@ -56,7 +61,7 @@ test('approved professional monthly prices/quantities and minimum commitment', (
     assert.equal(OFFER_CONFIG[key].type, 'professional');
     assert.equal(OFFER_CONFIG[key].quantity, quantity);
     assert.equal(OFFER_CONFIG[key].monthlyPrice, price);
-    assert.equal(OFFER_CONFIG[key].minMonths, 3);
+    assert.equal(OFFER_CONFIG[key].minMonths, undefined);
   });
 });
 test('fixed event deposit is 25% of pack rental price', () => {
@@ -127,7 +132,7 @@ test('custom rentals retain freely selectable quantity and duration and use indi
   assert.match(source, /const usesRentalDates = professional \|\| customRental/);
   assert.match(source, /quantityInput\.min = customRental \? '10'/);
   assert.match(source, /customRental && quantityInput\) quantityInput\.value = '10'/);
-  assert.match(source, /if \(standardPro\) \{/);
+  assert.match(source, /if \(standardPro \|\| customRental\) \{/);
   assert.match(source, /custom_rental_dates_order/);
   assert.match(source, /const caution = awaitingDates \? null : eventRate\s*\? calculateEventDeposit\(dayRate \? customReference\.estimate : offer\.price\)\s*:\s*\(professional \|\| customRental \? calculateDeposit\(quantity\) : 0\)/);
   assert.match(source, /function customRentalReference\(quantity, startISO, endISO\)/);
