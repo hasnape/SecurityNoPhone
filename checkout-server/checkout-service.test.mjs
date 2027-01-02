@@ -119,3 +119,26 @@ test('grouped quote remains gated by J+30 and the server rejects an altered amou
  await service.create({...raw,acceptedServiceCents:19894,acceptedCautionCents:4725});assert.equal(getRow().quote.transport.transportExtraCents,994);assert.equal(counts().createCount,1);
  for(const changes of [{country:'DZ'},{branding:true},{standardDelivery:false},{postalCode:'20000'},{notes:'expédition exceptionnelle'}])assert.equal((await service.preview({...raw,...changes})).reason,'logistics_quote_required');
 });
+
+test('owner-approved 182-pouch estimate optimizes with conservative forfait and no capacity exaggeration',()=>{
+ const cfg={standard_parcel_capacity:95,standard_extra_parcel_cents:3198,standard_grouped_profiles:[{ownerApprovedEstimate:true,verified:false,capacity:182,lengthCm:60,widthCm:50,heightCm:38,weightGrams:9300,roundTripCents:5198}]};
+ assert.equal(standardTransport(95,cfg).transportExtraCents,0);
+ assert.equal(standardTransport(97,cfg).transportExtraCents,2000);
+ assert.equal(standardTransport(182,cfg).transportExtraCents,2000);
+ assert.equal(standardTransport(183,cfg).transportExtraCents,3198);
+ assert.equal(standardTransport(303,cfg).transportExtraCents,7198);
+ assert.equal(standardTransport(484,cfg).transportExtraCents,12396);
+ assert.equal(standardTransport(182,cfg).estimatedGrouping,true);
+ for(const change of [{ownerApprovedEstimate:false},{capacity:190},{heightCm:39},{weightGrams:10000},{roundTripCents:4192}]){
+  const c={...cfg,standard_grouped_profiles:[{...cfg.standard_grouped_profiles[0],...change}]};assert.equal(standardTransport(182,c).transportExtraCents,3198);
+ }
+});
+test('estimate retains J+30 minimum and exact PayPal amount',async()=>{
+ const {service,cfg,counts,getRow}=harness({stock:'insufficient',expectedServiceCents:20900});multipartConfig(cfg);
+ cfg.standard_grouped_profiles=[{ownerApprovedEstimate:true,verified:false,capacity:182,lengthCm:60,widthCm:50,heightCm:38,weightGrams:9300,roundTripCents:5198}];
+ assert.equal((await service.preview(multi(182,'event_confort','2027-01-31'))).eligible,false);
+ const raw=multi(182,'event_confort','2027-02-01'),b=await service.preview(raw);
+ assert.equal(b.serviceCents,20900);assert.equal(b.cautionCents,4725);assert.equal(b.transport.estimatedGrouping,true);
+ await assert.rejects(service.create({...raw,acceptedServiceCents:18900,acceptedCautionCents:4725}),/price_changed/);assert.equal(counts().createCount,0);
+ await service.create({...raw,acceptedServiceCents:20900,acceptedCautionCents:4725});assert.equal(getRow().quote.transport.transportExtraCents,2000);assert.equal(counts().createCount,1);
+});
