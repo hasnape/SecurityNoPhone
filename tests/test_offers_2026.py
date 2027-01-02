@@ -138,9 +138,9 @@ class SecurityNoPhoneOffers2026(unittest.TestCase):
                 version = "20261221-devis-v1"
                 self.assertIn(f"js/main.js?v={version}", html)
                 self.assertIn(f"style.css?v={'20270101-restock-v1' if name == 'commande' else version}", html)
-                translation_version = "20270101-restock-v1"
+                translation_version = "20270102-checkout-v2"
                 self.assertIn(f"js/translations.js?v={translation_version}", html)
-        self.assertIn("js/order-form.js?v=20270101-restock-v1", PAGES["commande.html"])
+        self.assertIn("js/order-form.js?v=20270102-checkout", PAGES["commande.html"])
 
     def test_retired_three_day_and_old_price_offers_not_in_current_pages(self):
         for name in ("index.html", "solutions.html", "support.html", "cgv.html", "commande.html"):
@@ -177,8 +177,9 @@ class SecurityNoPhoneOffers2026(unittest.TestCase):
     def test_reservation_model_and_lead_time(self):
         for language in ("fr", "en", "de", "ar"):
             text = TRANSLATIONS[language]
-            for token in ("5", "100", "30"):
+            for token in ("5", "30"):
                 self.assertIn(token, text["booking_notice"])
+            self.assertNotIn("100", text["booking_notice"])
             self.assertIn("{days}", text["booking_too_soon"])
             self.assertIn("{date}", text["earliest_date"])
         for field in ("modele", "avec_fenetre", "sans_fenetre", "usage", "preavis_jours"):

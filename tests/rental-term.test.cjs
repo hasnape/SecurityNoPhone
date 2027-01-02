@@ -82,7 +82,8 @@ test('all service requests require dates, without automatic booking', () => {
   assert.match(source, /targetInput\.required = dated/);
   assert.match(source, /startInput\.required = usesRentalDates/);
   assert.match(source, /endInput\.required = usesRentalDates/);
-  assert.match(source, /const earliest = earliestRequestDate\(quantity\)/);
+  assert.match(source, /const earliest = onlineRental \? franceTodayISO\(\) : earliestRequestDate\(quantity\)/);
+  assert.match(source, /snfCheckoutConfig\?\.enabled === true/);
   assert.match(source, /start < earliest/);
   assert.match(source, /requested < earliest/);
   assert.match(source, /form\.addEventListener\('submit'/);

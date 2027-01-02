@@ -1,0 +1,62 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createCheckoutService} from './checkout-service.mjs';
+const TODAY='2027-01-02',NOW=Date.parse(TODAY+'T12:00:00Z');
+const token='a'.repeat(64), key='11111111-1111-4111-8111-111111111111';
+const id='22222222-2222-4222-8222-222222222222';
+const req={offer:'event_mini',quantity:49,windowQty:49,opaqueQty:0,start:'2027-01-12',end:'2027-01-12',mode:'sans',country:'FR',postalCode:'69007',standardDelivery:true,contact:{name:'TEST',email:'test@example.com',address:'Lyon 69007'},requestKey:key,sessionToken:token,acceptedServiceCents:6900,acceptedCautionCents:1725,acceptedTermsVersion:'snf-20270102-v1'};
+function harness({stock='available',captureStatus='COMPLETED',captureAmount='69.00',approvalStatus='APPROVED'}={}){
+ let row=null,createCount=0,captureCount=0,refundCount=0,event=null,eventDone=false,proof=true;
+ const cfg={enabled:true,accept_new:true,bridge_ready:true,standard_enabled:true,standard_max_qty:1000,shipping_before:5,shipping_after:7,terms_version:'snf-20270102-v1',customer_cancellation_terms:{fr:'Sandbox terms only'}};
+ const db={rpc:async(name,a)=>{
+  switch(name){
+   case 'snf_checkout_config':return cfg;
+   case 'snf_checkout_preview_stock':return stock;
+   case 'snf_checkout_get_request':return row;
+   case 'snf_checkout_get':return row;
+   case 'snf_checkout_logistics':return null;
+   case 'snf_checkout_prepare':
+    row={id:a.p_id,request_hash:a.p_hash,session_hash:a.p_session,amount_cents:a.p_quote.serviceCents,caution_cents:a.p_quote.cautionCents,quote:a.p_quote,terms_version:cfg.terms_version,state:'held',hold_expires:new Date(NOW+1800000).toISOString(),procurement:stock!=='available'};return row;
+   case 'snf_checkout_transition':
+    switch(a.p_action){
+     case 'attach_order':Object.assign(row,{state:'order_created',order_id:a.p_data.orderId,approval_url:a.p_data.approvalUrl});break;
+     case 'begin_capture':Object.assign(row,{state:'capturing',capture_started_at:new Date(NOW).toISOString()});break;
+     case 'capture_complete':Object.assign(row,{state:row.procurement?'paid_procurement':'paid_stock',capture_id:a.p_data.captureId});break;
+     case 'capture_pending':Object.assign(row,{state:'payment_pending',capture_id:a.p_data.captureId});break;
+     case 'capture_unknown':row.state='reconcile';break;
+     case 'capture_denied':row.state='cancelled';break;
+     case 'begin_refund':row.state='refund_pending';row.refund_started_at=new Date(NOW).toISOString();break;
+     case 'refund_complete':row.state='refunded';break;
+     case 'cancel_unpaid':row.state='cancelled';break;
+    }return row;
+   case 'snf_checkout_event_put':if(event)return false;event={order_id:a.p_order,event_type:a.p_type,event_id:a.p_event_id,payload:a.p_payload};return true;
+   case 'snf_checkout_event_claim':return eventDone?null:event;
+   case 'snf_checkout_event_finish':eventDone=a.p_done;return null;
+   case 'snf_checkout_outbox_claim':return null;
+   default:throw Error(name);
+  }
+ }};
+ const paypal={
+  async createOrder(a){createCount++;assert.equal(a.quote.serviceCents,6900);assert.equal(a.reference,id);assert.equal(a.idempotencyKey,id+'-create');assert.equal(new URL(a.returnUrl).origin,'https://securitynophone.com');return {id:'TESTORDER001',approvalUrl:'https://www.sandbox.paypal.com/checkoutnow?token=TESTORDER001'}},
+  async inspectOrder(){return {id:row.order_id,status:approvalStatus,purchase_units:[{reference_id:id,custom_id:id,amount:{value:'69.00',currency_code:'EUR'},payments:{captures:row?.capture_id?[{id:row.capture_id,status:captureStatus,amount:{currency_code:'EUR',value:captureAmount}}]:[]}}]}},
+  async captureOrder(a){captureCount++;assert.equal(a.idempotencyKey,id+'-capture');return {captureId:'TESTCAPTURE1',status:captureStatus,paid:captureStatus==='COMPLETED',amount:captureAmount,currency:'EUR'}},
+  async refundCapture(a){refundCount++;assert.equal(a.idempotencyKey,id+'-refund');return {refundId:'TESTREFUND1',status:'COMPLETED',amount:'69.00',currency:'EUR'}},
+  async verifyWebhook(){return proof}
+ };
+ const service=createCheckoutService({db,paypal,environment:'sandbox',today:()=>TODAY,now:()=>NOW,makeId:()=>id});
+ return {service,db,paypal,getRow:()=>row,counts:()=>({createCount,captureCount,refundCount}),cfg,denyProof:()=>{proof=false}};
+}
+test('server preview computes exact published price and separate caution',async()=>{const {service}=harness();const p=await service.preview(req);assert.equal(p.eligible,true);assert.equal(p.serviceCents,6900);assert.equal(p.cautionCents,1725)});
+test('freight unknown and branding require exact quote',async()=>{const {service}=harness();for(const raw of [{...req,country:'DZ'},{...req,branding:true},{...req,notes:'special delivery'}]){assert.equal((await service.preview(raw)).reason,'logistics_quote_required');await assert.rejects(service.create(raw),/logistics_quote_required/)}});
+test('client supplied amount / terms cannot alter price',async()=>{const {service,counts}=harness();await assert.rejects(service.create({...req,acceptedServiceCents:1}),/price_changed/);await assert.rejects(service.create({...req,acceptedCautionCents:0}),/price_changed/);assert.equal(counts().createCount,0)});
+test('stock insufficiency at J+29 versus J+30',async()=>{const {service}=harness({stock:'insufficient'});const p=await service.preview({...req,start:'2027-01-31',end:'2027-01-31'});assert.equal(p.eligible,false);assert.equal(p.serviceCents,6900);assert.equal(p.reason,'stock_insufficient_before_30_days');const q=await service.preview({...req,start:'2027-02-01',end:'2027-02-01'});assert.equal(q.eligible,true);assert.equal(q.reason,'replenishment_30_days')});
+test('duplicate create reuses durable order and rejects altered details',async()=>{const {service,counts}=harness();const a=await service.create(req);const b=await service.create(req);assert.equal(a.id,b.id);assert.equal(counts().createCount,1);await assert.rejects(service.create({...req,contact:{...req.contact,email:'other@example.com'}}),/idempotency_conflict/)});
+test('wrong session token cannot capture or read',async()=>{const {service,counts}=harness();await service.create(req);await assert.rejects(service.capture(id,'f'.repeat(64)),/unauthorized/);assert.equal(counts().captureCount,0)});
+test('capture not allowed before PayPal approval',async()=>{const {service,counts}=harness({approvalStatus:'PAYER_ACTION_REQUIRED'});await service.create(req);const a=await service.capture(id,token);assert.equal(a.state,'order_created');assert.equal(counts().captureCount,0)});
+test('confirmed capture persists and duplicate does not recapture',async()=>{const {service,counts}=harness();await service.create(req);assert.equal((await service.capture(id,token)).state,'paid_stock');assert.equal((await service.capture(id,token)).state,'paid_stock');assert.equal(counts().captureCount,1)});
+test('pending capture holds stock and is not confirmed',async()=>{const {service}=harness({captureStatus:'PENDING'});await service.create(req);assert.equal((await service.capture(id,token)).state,'payment_pending')});
+test('PayPal amount mismatch before confirmation is rejected by database contract',async()=>{const {service,paypal}=harness();await service.create(req);paypal.inspectOrder=async()=>({id:'TESTORDER001',status:'APPROVED',purchase_units:[{reference_id:id,custom_id:id,amount:{value:'1.00',currency_code:'EUR'}}]});await assert.rejects(service.capture(id,token),/order_mismatch/)});
+test('full refund uses stored capture and idempotent refund key',async()=>{const {service,counts}=harness();await service.create(req);await service.capture(id,token);assert.equal((await service.refund(id)).state,'refunded');assert.equal(counts().refundCount,1)});
+test('unsigned webhook rejected and duplicates deduplicated',async()=>{const {service,denyProof}=harness();await service.create(req);const body=JSON.stringify({id:'WH-TEST',event_type:'CHECKOUT.ORDER.APPROVED',resource:{id:'TESTORDER001'}});const h=new Headers();const a=await service.enqueueWebhook({rawBody:body,headers:h,webhookId:'hook'});assert.equal(a.duplicate,false);const b=await service.enqueueWebhook({rawBody:body,headers:h,webhookId:'hook'});assert.equal(b.duplicate,true);await service.drainOne();assert.equal((await service.status(id,token)).state,'paid_stock');denyProof();await assert.rejects(service.enqueueWebhook({rawBody:body,headers:h,webhookId:'hook'}),/webhook_invalid/)});
+
+test('pausing new sales leaves existing capture and idempotent status available',async()=>{const {service,cfg}=harness();await service.create(req);cfg.accept_new=false;await assert.rejects(service.preview(req),/checkout_paused/);assert.equal((await service.create(req)).id,id);assert.equal((await service.capture(id,token)).state,'paid_stock')});

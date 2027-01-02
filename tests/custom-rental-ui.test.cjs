@@ -28,7 +28,7 @@ function makeField(value = '') {
   };
 }
 
-function boot(hash = '#location_particulier') {
+function boot(hash = '#location_particulier',checkoutEnabled=false) {
   const names = [
     '#pouchModel', '#windowQty', '#opaqueQty', '#splitError', '[data-mixed]', '[data-lead-time]',
     '#offerType', '#quantity', '[data-custom-quantity-hint]', '[data-pro-min-term-note]',
@@ -86,7 +86,7 @@ function boot(hash = '#location_particulier') {
     querySelectorAll: key => key === '[data-order-form]' ? [form] : [],
     addEventListener(key, listener) { if (key === 'DOMContentLoaded') listener(); }
   };
-  const window = { location: { hash }, translations, addEventListener() {} };
+  const window = { location: { hash }, translations, snfCheckoutConfig:{enabled:checkoutEnabled}, addEventListener() {} };
   new Function('window', 'document', source)(window, document);
   const trigger = (key, event = 'input') => fields[key].listeners[event]();
   return { fields, form, trigger, set };
@@ -355,4 +355,13 @@ test('same-day rental uses the covering pack and 25% of rental only', () => {
     assert.equal(f['[data-caution-value]'].value,deposit);
   }
   assert.equal(boot('#special').fields['#offerType'].value,'location_personnalisee');
+});
+
+test('checkout feature enabled permits requested rental dates without quantity cutoff, server rechecks stock and logistics',()=>{
+ const {fields:f,trigger,set}=boot('#location_personnalisee',true);
+ set('#quantity','182');trigger('#quantity');
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ assert.equal(f['[data-start-date]'].min,today);
+ set('[data-start-date]',today);set('[data-end-date]',today);trigger('[data-start-date]');
+ assert.equal(f['[data-start-date]'].validationMessage,'');
 });
