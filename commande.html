@@ -69,15 +69,16 @@
               <label class="form-label" for="offerType" data-i18n="label_offer_type">Type d’offre :</label>
               <select class="form-select" name="offre" id="offerType" required>
                 <option value="" data-i18n="option_choose_offer">-- Choisir une offre --</option>
+                <option value="location_personnalisee" data-i18n="offer_location_personnalisee">Offre personnalisée — choisissez votre quantité (dès 10)</option>
                 <option value="event_mini" data-i18n="offer_event_mini">Événement Mini — 49 pochettes — 69 €</option>
                 <option value="event_essentiel" data-i18n="offer_event_essentiel">Événement Essentiel — 97 pochettes — 109 €</option>
                 <option value="event_confort" data-i18n="offer_event_confort">Événement Confort — 182 pochettes — 189 €</option>
                 <option value="event_grand" data-i18n="offer_event_grand">Grand événement — 303 pochettes — 299 €</option>
                 <option value="event_prestige" data-i18n="offer_event_prestige">Événement Prestige — 484 pochettes — 449 €</option>
-                <option value="location_personnalisee" data-i18n="offer_location_personnalisee">Location personnalisée — dès 10 pochettes, estimation immédiate</option>
                 <option value="achat" data-i18n="offer_purchase">Achat définitif personnalisé — 50 pochettes minimum</option>
                 <option value="special_event" data-i18n="offer_custom_staff">Accompagnement avec agent — devis personnalisé</option>
               </select>
+              <button type="button" class="btn btn-outline-primary btn-sm mt-2" data-custom-quantity-cta data-i18n="custom_quantity_cta">Choisir ma quantité</button>
             </div>
 
             <h2 class="snf-step h4" data-i18n="step_gear">2. Matériel et dates</h2>
@@ -369,11 +370,11 @@
   <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
   <script>AOS.init();</script>
 
-  <script src="js/translations.js?v=20270102-grouping-auto-v2"></script>
+  <script src="js/translations.js?v=20270102-custom-offer-v1"></script>
 
   <script src="js/main.js?v=20261221-devis-v1"></script>
   <script src="js/checkout-config.js?v=20270102-live-v1"></script>
-  <script src="js/order-form.js?v=20270102-checkout"></script>
+  <script src="js/order-form.js?v=20270102-custom-offer-v1"></script>
   <script src="js/booking-public-api.js?v=20261225-bridge-v1"></script>
   <script src="js/booking-availability.js?v=20270102-checkout"></script>
   <script src="js/checkout-online.js?v=20270102-grouping-auto-v1"></script>

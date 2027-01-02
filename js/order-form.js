@@ -557,6 +557,13 @@
     }
 
     offerSelect?.addEventListener('change', refresh);
+    form.querySelector('[data-custom-quantity-cta]')?.addEventListener('click', () => {
+      if (!offerSelect || !quantityInput) return;
+      offerSelect.value = 'location_personnalisee';
+      offerSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      quantityInput.focus();
+      try { quantityInput.select(); } catch (_) { /* Some mobile browsers do not select numeric fields. */ }
+    });
     quantityInput?.addEventListener('input', refresh);
     model?.addEventListener('change', refresh);
     windowQty?.addEventListener('input', refresh);
