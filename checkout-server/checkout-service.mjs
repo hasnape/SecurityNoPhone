@@ -49,15 +49,45 @@ function output(row,now=Date.now()){
  return {id:row.id,state,amountCents:Number(row.amount_cents),cautionCents:Number(row.caution_cents),currency:'EUR',procurement:row.procurement,holdExpires:row.hold_expires,approvalUrl:state==='order_created'?row.approval_url:undefined};
 }
 function fixedReturn(row,mode){return 'https://securitynophone.com/paiement-retour.html?checkout='+encodeURIComponent(row.id)+'&result='+mode;}
-// A standard carton holds at most the verified number of pouches. The first
-// outbound and return shipment is included; each extra carton has a fixed TTC fee.
+// Grouping is opt-in only after the merchant has verified a real packed carton
+// and its all-in round-trip rate. Standard boxes remain the safe fallback.
+// Group capacities use whole standard-carton equivalents; no physical packing is inferred.
+function validGroupedProfiles(cfg,cap){
+ const raw=cfg.standard_grouped_profiles;
+ if(!Array.isArray(raw)||raw.length>4)return [];
+ return raw.filter(p=>{
+  if(!p||p.verified!==true||![p.capacity,p.roundTripCents,p.lengthCm,p.widthCm,p.heightCm,p.weightGrams].every(Number.isSafeInteger))return false;
+  const dims=[p.lengthCm,p.widthCm,p.heightCm],vol=dims.reduce((a,b)=>a*b,1)/5000;
+  if(p.capacity<=cap||p.capacity>5*cap||p.capacity%cap!==0||p.roundTripCents<0||p.roundTripCents>100000||dims.some(x=>x<1||x>120)||dims.reduce((a,b)=>a+b)>150||p.weightGrams<1||p.weightGrams>25000)return false;
+  // Published no-volume Pro tariff floor (TTC round trip); verified final price may include insurance.
+  return p.roundTripCents>=(Math.max(vol,p.weightGrams/1000)<=10?2840:4192);
+ }).map(p=>({slots:p.capacity/cap,cost:p.roundTripCents,capacity:p.capacity})).sort((a,b)=>a.slots-b.slots||a.cost-b.cost);
+}
 export function standardTransport(quantity,cfg){
  const cap=cfg.standard_parcel_capacity,extra=cfg.standard_extra_parcel_cents;
  if(cap==null&&extra==null)return null; // Legacy single-shipment configuration.
- if(!Number.isSafeInteger(cap)||cap<1||!Number.isSafeInteger(extra)||extra<0)throw Error('logistics_quote_required');
- const parcels=Math.ceil(quantity/cap),transportExtraCents=(parcels-1)*extra;
- if(!Number.isSafeInteger(transportExtraCents))throw Error('logistics_quote_required');
- return {parcels,parcelCapacity:cap,extraParcelCents:extra,transportExtraCents};
+ if(!Number.isSafeInteger(quantity)||quantity<1||quantity>100000||!Number.isSafeInteger(cap)||cap<1||!Number.isSafeInteger(extra)||extra<0)throw Error('logistics_quote_required');
+ const slots=Math.ceil(quantity/cap),baseline=(slots-1)*extra;
+ if(!Number.isSafeInteger(baseline))throw Error('logistics_quote_required');
+ const profiles=[{slots:1,cost:extra,capacity:cap},...validGroupedProfiles(cfg,cap)];
+ if(profiles.length===1)return {parcels:slots,parcelCapacity:cap,extraParcelCents:extra,transportExtraCents:baseline};
+ const dp=[{cost:0,count:0,profile:0,previous:0}];
+ for(let n=1;n<=slots;n++){
+  let best=null;
+  for(let i=0;i<profiles.length;i++){
+   const p=profiles[i],previous=Math.max(0,n-p.slots),prior=dp[previous],candidate={cost:prior.cost+p.cost,count:prior.count+1,profile:i,previous};
+   if(!best||candidate.cost<best.cost||(candidate.cost===best.cost&&candidate.count<best.count))best=candidate;
+  }
+  dp[n]=best;
+ }
+ const selected=dp[slots],transportExtraCents=Math.max(0,selected.cost-extra);
+ // Preserve exact legacy response when grouping yields no verified configuration improvement.
+ if(transportExtraCents>=baseline)return {parcels:slots,parcelCapacity:cap,extraParcelCents:extra,transportExtraCents:baseline};
+ const counts=Array(profiles.length).fill(0);
+ for(let n=slots;n>0;n=dp[n].previous)counts[dp[n].profile]++;
+ const groupedParcels=counts.slice(1).reduce((a,b)=>a+b,0);
+ return {parcels:selected.count,parcelCapacity:cap,extraParcelCents:extra,transportExtraCents,standardParcels:counts[0],groupedParcels,
+  groupedFormats:profiles.slice(1).map((p,i)=>({capacity:p.capacity,count:counts[i+1]})).filter(p=>p.count>0)};
 }
 function hasStandard(input,cfg){
  return cfg.standard_enabled===true&&Number.isInteger(cfg.standard_max_qty)&&input.quantity<=cfg.standard_max_qty&&input.standardDelivery
