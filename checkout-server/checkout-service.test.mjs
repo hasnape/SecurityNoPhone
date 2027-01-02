@@ -80,3 +80,65 @@ test('multi-carton stock rules fail closed before J+30, and extra fees cannot be
  assert.equal(counts().createCount,0);await service.create({...raw,acceptedServiceCents:22098,acceptedCautionCents:4725});assert.equal(getRow().quote.transport.transportExtraCents,3198);assert.equal(counts().createCount,1);
  for(const changes of [{country:'DZ'},{branding:true},{standardDelivery:false},{postalCode:'20000'},{notes:'expédition exceptionnelle'}])assert.equal((await service.preview({...raw,...changes})).reason,'logistics_quote_required');
 });
+
+test('verified grouping chooses the lowest total shipping fee and includes the first standard allowance',()=>{
+ const cfg={standard_parcel_capacity:95,standard_extra_parcel_cents:3198,standard_grouped_profiles:[
+  {verified:true,capacity:190,lengthCm:60,widthCm:50,heightCm:35,weightGrams:9600,roundTripCents:4192}]};
+ for(const [q,expected,parcels] of [[95,0,1],[96,994,1],[182,994,1],[190,994,1],[191,4192,2],[303,5186,2],[484,9378,3],[1000,20960,6]]){
+  const p=standardTransport(q,cfg);assert.equal(p.transportExtraCents,expected,String(q));assert.equal(p.parcels,parcels,String(q));
+ }
+ assert.deepEqual(standardTransport(182,cfg).groupedFormats,[{capacity:190,count:1}]);
+});
+test('unverified, oversize, overweight, underpriced, malformed or nonmultiple profiles never reduce fees',()=>{
+ const base={standard_parcel_capacity:95,standard_extra_parcel_cents:3198};
+ const p={verified:true,capacity:190,lengthCm:60,widthCm:50,heightCm:35,weightGrams:9600,roundTripCents:4192};
+ for(const change of [{verified:false},{heightCm:41},{weightGrams:25001},{roundTripCents:3198},{capacity:189},{lengthCm:-1},{weightGrams:"9600"}]){
+  assert.deepEqual(standardTransport(182,{...base,standard_grouped_profiles:[{...p,...change}]}),standardTransport(182,base));
+ }
+});
+test('multiple verified grouping formats are optimized and never cost above fallback',()=>{
+ const cfg={standard_parcel_capacity:95,standard_extra_parcel_cents:3198,standard_grouped_profiles:[
+ {verified:true,capacity:190,lengthCm:60,widthCm:50,heightCm:35,weightGrams:9600,roundTripCents:4192},
+ {verified:true,capacity:380,lengthCm:60,widthCm:50,heightCm:35,weightGrams:18200,roundTripCents:5198}]};
+ assert.equal(standardTransport(380,cfg).transportExtraCents,2000);
+ assert.deepEqual(standardTransport(380,cfg).groupedFormats,[{capacity:380,count:1}]);
+ for(let q=1;q<=100000;q+=31){
+  const p=standardTransport(q,cfg);assert.ok(p.transportExtraCents<=standardTransport(q,{...cfg,standard_grouped_profiles:[]}).transportExtraCents);
+  if(p.groupedParcels)assert.ok(p.standardParcels*95+p.groupedFormats.reduce((a,f)=>a+f.capacity*f.count,0)>=q);
+ }
+});
+
+test('grouped quote remains gated by J+30 and the server rejects an altered amount',async()=>{
+ const {service,cfg,counts,getRow}=harness({stock:'insufficient',expectedServiceCents:19894});multipartConfig(cfg);
+ cfg.standard_grouped_profiles=[{verified:true,capacity:190,lengthCm:60,widthCm:50,heightCm:35,weightGrams:9600,roundTripCents:4192}];
+ const a=await service.preview(multi(182,'event_confort','2027-01-31'));assert.equal(a.eligible,false);
+ const raw=multi(182,'event_confort','2027-02-01'),b=await service.preview(raw);
+ assert.equal(b.eligible,true);assert.equal(b.serviceCents,19894);assert.equal(b.cautionCents,4725);assert.equal(b.transport.groupedParcels,1);
+ await assert.rejects(service.create({...raw,acceptedServiceCents:18900,acceptedCautionCents:4725}),/price_changed/);
+ assert.equal(counts().createCount,0);
+ await service.create({...raw,acceptedServiceCents:19894,acceptedCautionCents:4725});assert.equal(getRow().quote.transport.transportExtraCents,994);assert.equal(counts().createCount,1);
+ for(const changes of [{country:'DZ'},{branding:true},{standardDelivery:false},{postalCode:'20000'},{notes:'expédition exceptionnelle'}])assert.equal((await service.preview({...raw,...changes})).reason,'logistics_quote_required');
+});
+
+test('owner-approved 182-pouch estimate optimizes with conservative forfait and no capacity exaggeration',()=>{
+ const cfg={standard_parcel_capacity:95,standard_extra_parcel_cents:3198,standard_grouped_profiles:[{ownerApprovedEstimate:true,verified:false,capacity:182,lengthCm:60,widthCm:50,heightCm:38,weightGrams:9300,roundTripCents:5198}]};
+ assert.equal(standardTransport(95,cfg).transportExtraCents,0);
+ assert.equal(standardTransport(97,cfg).transportExtraCents,2000);
+ assert.equal(standardTransport(182,cfg).transportExtraCents,2000);
+ assert.equal(standardTransport(183,cfg).transportExtraCents,3198);
+ assert.equal(standardTransport(303,cfg).transportExtraCents,7198);
+ assert.equal(standardTransport(484,cfg).transportExtraCents,12396);
+ assert.equal(standardTransport(182,cfg).estimatedGrouping,true);
+ for(const change of [{ownerApprovedEstimate:false},{capacity:190},{heightCm:39},{weightGrams:10000},{roundTripCents:4192}]){
+  const c={...cfg,standard_grouped_profiles:[{...cfg.standard_grouped_profiles[0],...change}]};assert.equal(standardTransport(182,c).transportExtraCents,3198);
+ }
+});
+test('estimate retains J+30 minimum and exact PayPal amount',async()=>{
+ const {service,cfg,counts,getRow}=harness({stock:'insufficient',expectedServiceCents:20900});multipartConfig(cfg);
+ cfg.standard_grouped_profiles=[{ownerApprovedEstimate:true,verified:false,capacity:182,lengthCm:60,widthCm:50,heightCm:38,weightGrams:9300,roundTripCents:5198}];
+ assert.equal((await service.preview(multi(182,'event_confort','2027-01-31'))).eligible,false);
+ const raw=multi(182,'event_confort','2027-02-01'),b=await service.preview(raw);
+ assert.equal(b.serviceCents,20900);assert.equal(b.cautionCents,4725);assert.equal(b.transport.estimatedGrouping,true);
+ await assert.rejects(service.create({...raw,acceptedServiceCents:18900,acceptedCautionCents:4725}),/price_changed/);assert.equal(counts().createCount,0);
+ await service.create({...raw,acceptedServiceCents:20900,acceptedCautionCents:4725});assert.equal(getRow().quote.transport.transportExtraCents,2000);assert.equal(counts().createCount,1);
+});

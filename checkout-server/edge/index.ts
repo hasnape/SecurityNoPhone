@@ -65,7 +65,7 @@ async function deliver({item,row}:{item:any,row:any}){
   submission_type:'paypal_checkout_alert',alert_kind:item.kind,alert_id:item.id,
   booking_reference:'PAY-'+row.id,payment_status:row.state,amount_eur:(Number(row.amount_cents)/100).toFixed(2),caution_eur:(Number(row.caution_cents)/100).toFixed(2),
   quantity:row.window_qty+row.opaque_qty,window_qty:row.window_qty,opaque_qty:row.opaque_qty,booking_start:row.event_start,booking_end:row.event_end,
-  standard_parcels:row.quote?.transport?.parcels??null,transport_extra_eur:row.quote?.transport? (Number(row.quote.transport.transportExtraCents)/100).toFixed(2):null,
+  standard_parcels:row.quote?.transport?.parcels??null,ordinary_parcels:row.quote?.transport?.standardParcels??row.quote?.transport?.parcels??null,grouped_parcels:row.quote?.transport?.groupedParcels??0,grouped_formats:JSON.stringify(row.quote?.transport?.groupedFormats??[]),estimated_grouping:row.quote?.transport?.estimatedGrouping===true,transport_extra_eur:row.quote?.transport? (Number(row.quote.transport.transportExtraCents)/100).toFixed(2):null,
   nom:row.contact.name,email:row.contact.email,adresse:row.contact.address,procurement_required:row.procurement,
   message:'Alerte de réservation SecurityNoPhone : statut vérifié côté serveur, ne vaut pas expédition du matériel.'
  })});
