@@ -437,7 +437,7 @@
           .replace('{unit}', format(purchaseUnitPrice(quantity)))
           .replace('{total}', format(total));
       } else {
-        label = translate('offer_quote_only', 'Sur devis, sans réservation immédiate.');
+        label = translate('order_special_quote_only', 'Demande de devis sans paiement ni réservation immédiate.');
       }
 
       const pricedSubtotal = total !== null ? total + (agentCharge || 0) : null;
