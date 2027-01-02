@@ -138,7 +138,7 @@ class SecurityNoPhoneOffers2026(unittest.TestCase):
                 version = "20261221-devis-v1"
                 self.assertIn(f"js/main.js?v={version}", html)
                 self.assertIn(f"style.css?v={'20270101-restock-v1' if name == 'commande' else version}", html)
-                translation_version = "20270102-checkout-v1"
+                translation_version = "20270102-checkout-v2"
                 self.assertIn(f"js/translations.js?v={translation_version}", html)
         self.assertIn("js/order-form.js?v=20270102-checkout", PAGES["commande.html"])
 

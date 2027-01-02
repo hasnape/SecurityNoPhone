@@ -10,7 +10,7 @@ const serviceKey=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')||'';
 const anonKey=Deno.env.get('SUPABASE_ANON_KEY')||'';
 const testKey=Deno.env.get('SNF_CHECKOUT_SANDBOX_TEST_SECRET')||'';
 const workerKey=Deno.env.get('SNF_CHECKOUT_WORKER_SECRET')||'';
-const hmacKey=Deno.env.get('SNF_CHECKOUT_HMAC_SECRET')||(mode==='sandbox'?testKey:'');
+const hmacKey=mode==='live'?(Deno.env.get('SNF_CHECKOUT_LIVE_HMAC_SECRET')||''):(mode==='sandbox'?testKey:'');
 const webhookId=Deno.env.get(mode==='sandbox'?'SNF_PAYPAL_SANDBOX_WEBHOOK_ID':'SNF_PAYPAL_LIVE_WEBHOOK_ID')||'';
 const liveEnabled=mode==='live'&&Deno.env.get('SNF_CHECKOUT_LIVE_ENABLED')==='true'&&Deno.env.get('SNF_CHECKOUT_WORKER_READY')==='true'&&Deno.env.get('SNF_CHECKOUT_RELEASE_VALIDATED')==='true'&&!!webhookId;
 const sandboxEnabled=mode==='sandbox'&&!!testKey;

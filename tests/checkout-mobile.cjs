@@ -1,12 +1,15 @@
 // Browser-only mobile integration. No network payment, real order or Formspree submission.
-// Execute with Playwright installed and a disposable localhost HTTP server.
+// Executes offline: synthetic HTTPS origin, local files, simulated gateway, no live websites.
 const {chromium,devices}=require('playwright');
 const assert=require('node:assert/strict');
-const root='http://127.0.0.1:8765';
+const fs=require('node:fs');const path=require('node:path');
+const root='https://snf-checkout-test.invalid';
+const source=path.resolve(__dirname,'..');
+const assetRoot=process.env.SNF_TEST_ASSETS||path.join(source,'node_modules');
 const ref='22222222-2222-4222-8222-222222222222';
 const today=(days)=>new Date(Date.now()+days*86400000).toISOString().slice(0,10);
 async function run(){
- const browser=await chromium.launch({headless:true});
+ const browser=await chromium.launch({headless:true,...(process.env.SNF_TEST_BROWSER?{executablePath:process.env.SNF_TEST_BROWSER}:{})});
  try {
  for(const lang of ['fr','en','de','ar']){
   const ctx=await browser.newContext({...devices['iPhone 13'],locale:lang,serviceWorkers:'block'});
@@ -24,10 +27,15 @@ async function run(){
      if(b.action==='capture')return route.fulfill({json:{id:ref,state:procurement?'paid_procurement':'paid_stock',amountCents:price,cautionCents:caution}});
      return route.fulfill({status:400,json:{error:'unexpected_test_action'}});
     }
-    return route.continue();
+    const file=path.resolve(source,'.'+decodeURIComponent(u.pathname));
+    if(!file.startsWith(source+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return route.fulfill({status:404,body:''});
+    return route.fulfill({path:file});
    }
    if(u.hostname==='www.paypal.com'&&u.searchParams.get('token')==='TEST_ONLY')return route.fulfill({status:302,headers:{location:root+'/paiement-retour.html?checkout='+ref+'&result=ok'},body:''});
-   if(method==='GET'&&['cdn.jsdelivr.net','unpkg.com','fonts.googleapis.com','fonts.gstatic.com'].includes(u.hostname))return route.continue();
+   if(method==='GET'){
+    const external=u.hostname==='cdn.jsdelivr.net'&&u.pathname.startsWith('/npm/bootstrap@5.3.3/')?path.join(assetRoot,'bootstrap',u.pathname.slice('/npm/bootstrap@5.3.3/'.length)):u.hostname==='unpkg.com'&&u.pathname==='/aos@2.3.1/dist/aos.js'?path.join(assetRoot,'aos','dist','aos.js'):null;
+    if(external&&fs.existsSync(external))return route.fulfill({path:external});
+   }
    if(method!=='GET')externalPosts++;
    return route.abort();
   });
@@ -44,7 +52,7 @@ async function run(){
   await el('nom').fill('TEST MOBILE');await el('email').fill('test@example.invalid');await el('adresse').fill('Lyon 69007');
   await el('snfCheckoutCountry').selectOption('FR');await el('snfCheckoutPostal').fill('69007');await el('snfCheckoutStandard').check();
   await el('snfCheckoutPreview').click();await el('snfCheckoutSummary').waitFor({state:'visible'});
-  assert.match(await el('snfCheckoutService').innerText(),/69/);
+  assert.match(await el('snfCheckoutService').innerText(),/69|٦٩/);
   assert.equal(await el('snfCheckoutPay').isDisabled(),true);
   await el('snfCheckoutAccept').check();assert.equal(await el('snfCheckoutPay').isDisabled(),false);
   // Field changes must discard accepted amounts and re-disable payment.
@@ -57,9 +65,10 @@ async function run(){
   eligible=true;procurement=true;price=18900;caution=4725;
   await el('offerType').selectOption('event_confort');await el('pouchModel').selectOption('avec_fenetre');await el('rentalMode').selectOption('sans');await el('requestedDate').fill(today(60));
   await el('snfCheckoutPreview').click();await el('snfCheckoutSummary').waitFor({state:'visible'});
-  assert.match(await el('snfCheckoutService').innerText(),/189/);
+  assert.match(await el('snfCheckoutService').innerText(),/189|١٨٩/);
   const scope=await el('snfCheckoutPanel').evaluate(e=>{const r=e.getBoundingClientRect();return {width:r.width,viewport:document.documentElement.clientWidth};});
   assert.ok(scope.width<=scope.viewport+1,'checkout panel must fit mobile viewport');
+  if(process.env.SNF_TEST_SCREENSHOTS){await el('snfCheckoutPanel').screenshot({path:path.join(process.env.SNF_TEST_SCREENSHOTS,'checkout-'+lang+'.png')});}
   await el('snfCheckoutAccept').check();await el('snfCheckoutPay').click();
   await page.waitForURL(/paiement-retour\.html\?checkout=/);
   await page.waitForFunction(()=>document.getElementById('snfCheckoutReturnReference')?.textContent?.startsWith('PAY-'));
