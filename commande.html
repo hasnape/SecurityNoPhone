@@ -45,7 +45,7 @@
         </div>
 
         <div class="border rounded-3 p-3 mt-2 mb-3 bg-light"><h3 class="h6" data-i18n="custom_rental_section_title">Location personnalisée dès 10 pochettes, durée libre</h3><p class="small" data-i18n="custom_rental_section_intro">Même grille pour tous dès 10 pochettes, sans plafond de quantité ni engagement minimum. Dates libres et estimation immédiate ; disponibilité confirmée au devis.</p><a class="btn btn-primary" href="#location_personnalisee" data-i18n="rental_single_cta">Calculer ma location</a></div>
-        <p class="small mb-0"><a href="suivi.html" data-i18n="nav_tracking">Suivi de commande</a> · <a href="documents/support/grille-offres-2026.pdf?v=20270102-checkout-v1" data-i18n="support_prices_pdf_cta">Télécharger la grille commerciale à jour (PDF)</a> <span class="small text-muted d-block mt-2" data-i18n="pdf_deposit_update_notice">Grille à jour avec délais par quantité, tarifs, cautions et conditions de retour.</span></p>
+        <p class="small mb-0"><a href="suivi.html" data-i18n="nav_tracking">Suivi de commande</a> · <a href="documents/support/grille-offres-2026.pdf?v=20270102-parcels-v1" data-i18n="support_prices_pdf_cta">Télécharger la grille commerciale à jour (PDF)</a> <span class="small text-muted d-block mt-2" data-i18n="pdf_deposit_update_notice">Grille à jour avec délais par quantité, tarifs, cautions et conditions de retour.</span></p>
       </details><div class="row gy-4">
         <div class="col-lg-7">
           <form action="https://formspree.io/f/mbgyqblr" method="POST" id="orderForm" data-order-form
@@ -281,7 +281,8 @@
                 <div class="col-sm-6"><label class="form-label" for="snfCheckoutCountry" data-i18n="checkout_country">Pays de la livraison</label><select class="form-select" id="snfCheckoutCountry"><option value="FR" data-i18n="checkout_france">France métropolitaine (hors Corse)</option><option value="" data-i18n="checkout_other_country">Autre destination / Corse</option></select></div>
                 <div class="col-sm-6"><label class="form-label" for="snfCheckoutPostal" data-i18n="checkout_postal">Code postal de la livraison</label><input class="form-control" id="snfCheckoutPostal" inputmode="numeric" maxlength="12" autocomplete="postal-code"></div>
               </div>
-              <label class="form-check my-3"><input type="checkbox" class="form-check-input" id="snfCheckoutStandard"> <span class="form-check-label" data-i18n="checkout_standard">J’accepte la livraison et le retour standard en Locker ou Point Relais lorsque le colis est compatible.</span></label>
+              <label class="form-check my-3"><input type="checkbox" class="form-check-input" id="snfCheckoutStandard"> <span class="form-check-label" data-i18n="checkout_standard">J’accepte la livraison et le retour standard en Point Relais ou Locker pour chaque colis compatible.</span></label>
+              <p class="small mb-2" data-i18n="checkout_transport_policy">France métropolitaine (hors Corse) : 95 pochettes maximum par carton standard. Un aller-retour est inclus ; chaque carton supplémentaire coûte 31,98 € TTC aller-retour. Le nombre de cartons et le prix exact sont calculés avant paiement.</p>
               <input id="snfCheckoutApprovedQuote" type="hidden">
               <div id="snfCheckoutQuoteLoader" class="my-2" hidden>
                  <p class="small" data-i18n="checkout_quote_email">Si vous avez reçu un devis, saisissez l’adresse e-mail du devis dans le champ ci-dessus.</p>
@@ -291,6 +292,7 @@
               <p class="small mt-3 mb-2" role="status" aria-live="polite" id="snfCheckoutStatus" data-i18n="checkout_check_prompt">Vérifiez votre réservation avant de payer.</p>
               <div id="snfCheckoutSummary" hidden>
                  <p class="small fw-semibold" id="snfCheckoutBookingDetails"></p>
+                 <p class="small mb-1" id="snfCheckoutTransport" hidden></p>
                  <p class="mb-1"><span data-i18n="checkout_payment_amount">Montant à payer maintenant (TTC)</span> : <strong id="snfCheckoutService"></strong></p>
                  <p class="mb-2"><span data-i18n="checkout_caution_amount">Caution remboursable, distincte du paiement</span> : <strong id="snfCheckoutCaution"></strong></p>
                  <p class="small" data-i18n="large_booking_refund">Remboursement intégral si SecurityNoPhone ne peut assurer la prestation convenue.</p>
@@ -332,7 +334,7 @@
             <p class="small text-muted" data-i18n="custom_rental_public_price_logic">Jusqu’à 484 pochettes, le premier jour est au tarif du plus petit pack adapté. Au-delà : 449 € + 0,93 € par pochette supplémentaire pour le premier jour, sans plafond commercial de quantité. Chaque jour supplémentaire est calculé sur ce tarif initial : jours 2 et 3 à 40 %, jours 4 à 7 à 20 %, dès le jour 8 à 5 %. Estimation indicative ; stock et transport confirmés au devis.</p>
             <h3 class="h6" data-i18n="purchase_offers_heading">Achat définitif — minimum 50</h3>
             <p class="small" data-i18n="purchase_offers_summary">50–99 : 5,90 €/u · 100–299 : 5,50 €/u · 300 et plus : 4,90 €/u. Personnalisation spécifique sur devis.</p>
-            <p class="small" data-i18n="offer_delivery_included">Mondial Relay : pour les locations et événements, un envoi standard et un retour final avec étiquette prépayée en Locker ou Point Relais sont prévus si le poids, le volume et la destination le permettent. Pour l'achat, livraison standard du colis confirmé. Toute exception ou expédition supplémentaire est chiffrée avant accord. Retour ou expédition retour sous 48 h après la fin de la location. Aucune pénalité pour un retard imputable au transporteur.</p>
+            <p class="small" data-i18n="offer_delivery_included">Mondial Relay : pour les locations et événements, un envoi standard et un retour final avec étiquette prépayée en Locker ou Point Relais sont prévus si le poids, le volume et la destination le permettent. Pour l'achat, livraison standard du colis confirmé. En France métropolitaine hors Corse, un aller-retour est inclus pour le premier carton standard (95 pochettes maximum) ; le forfait de chaque carton standard supplémentaire est de 31,98 € TTC aller-retour et affiché avant paiement. Expéditions exceptionnelles sur devis. Retour ou expédition retour sous 48 h après la fin de la location. Aucune pénalité pour un retard imputable au transporteur.</p>
     <p class="small text-muted" data-i18n="mondial_pickup_deadline">Après arrivée du colis en France, vous disposez normalement de cinq jours calendaires pour le récupérer en Locker ou Point Relais. Vérifiez l'avis de mise à disposition.</p>
             <p class="small" data-i18n="offer_replacement_terms">Après inventaire, la caution est restituée déduction faite des retenues justifiées. En cas de perte ou dommage imputable au client, remplacement au prix de vente unitaire du lot (5,90 €, 5,50 € ou 4,90 €). Usure normale exclue et aucune double facturation.</p>
             <p class="small" data-i18n="offer_quote_only">Formulaire de demande, sans paiement ni réservation immédiate. Disponibilité, prix total et logistique confirmés par devis.</p>
@@ -366,14 +368,14 @@
   <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
   <script>AOS.init();</script>
 
-  <script src="js/translations.js?v=20270102-checkout-v2"></script>
+  <script src="js/translations.js?v=20270102-parcels-v1"></script>
 
   <script src="js/main.js?v=20261221-devis-v1"></script>
   <script src="js/checkout-config.js?v=20270102-live-v1"></script>
   <script src="js/order-form.js?v=20270102-checkout"></script>
   <script src="js/booking-public-api.js?v=20261225-bridge-v1"></script>
   <script src="js/booking-availability.js?v=20270102-checkout"></script>
-  <script src="js/checkout-online.js?v=20270102-v2"></script>
+  <script src="js/checkout-online.js?v=20270102-parcels-v1"></script>
 </body>
 
 </html>

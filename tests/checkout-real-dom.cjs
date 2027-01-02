@@ -15,10 +15,10 @@ async function run(){
   const fields={offerType:'event_mini',pouchModel:'avec_fenetre',quantity:'49',requestedDate:'2099-01-02',rentalMode:'sans',nom:'TEST',email:'test@example.invalid',adresse:'Lyon 69007',snfCheckoutCountry:'FR',snfCheckoutPostal:'69007'};
   for(const [id,value] of Object.entries(fields))e(id).value=value;
   e('snfCheckoutStandard').checked=true;
-  const calls=[];let eligible=true,q=69;
+  const calls=[];let eligible=true,q=69,transport=null;
   w.fetch=async(_,opt)=>{
    const b=JSON.parse(opt.body);calls.push(b);
-   const p={eligible,reason:eligible?'stock_available':'stock_insufficient_before_30_days',serviceCents:q*100,cautionCents:1725,currency:'EUR',termsVersion:'test',cancellationTerms:'CONDITIONS TEST'};
+   const p={eligible,reason:eligible?'stock_available':'stock_insufficient_before_30_days',serviceCents:q*100,cautionCents:1725,currency:'EUR',termsVersion:'test',cancellationTerms:'CONDITIONS TEST',baseCents:transport?18900:6900,transport};
    if(b.action==='load_quote')return {ok:true,json:async()=>({booking:{...w.snfCheckoutOnline.readBooking(e('orderForm')),quantity:182,windowQty:182,contact:{address:'Nimes'}},preview:{...p,serviceCents:38900,cautionCents:4725,reason:'replenishment_30_days'}})};
    return {ok:true,json:async()=>p};
   };
@@ -33,6 +33,7 @@ async function run(){
   assert.equal(e('snfCheckoutPay').disabled,false);
   e('requestedDate').value='2099-01-03';e('requestedDate').dispatchEvent(new w.Event('input',{bubbles:true}));
   assert.equal(e('snfCheckoutPay').disabled,true);assert.equal(e('snfCheckoutSummary').hidden,true);
+  transport={parcels:2,parcelCapacity:95,extraParcelCents:3198,transportExtraCents:3198};q=220.98;e('snfCheckoutPreview').click();await tick();assert.equal(e('snfCheckoutTransport').hidden,false);assert.match(e('snfCheckoutTransport').textContent,/31[,.]98|٣١٫٩٨/);assert.equal(e('snfCheckoutAccept').checked,false);transport=null;q=69;
   eligible=false;e('snfCheckoutPreview').click();await tick();
   assert.equal(e('snfCheckoutStatus').textContent,w.translations[lang].checkout_short_stock);
   assert.equal(e('snfCheckoutPay').disabled,true);assert.ok(d.querySelector('#orderForm [type="submit"]'));

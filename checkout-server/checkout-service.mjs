@@ -49,6 +49,16 @@ function output(row,now=Date.now()){
  return {id:row.id,state,amountCents:Number(row.amount_cents),cautionCents:Number(row.caution_cents),currency:'EUR',procurement:row.procurement,holdExpires:row.hold_expires,approvalUrl:state==='order_created'?row.approval_url:undefined};
 }
 function fixedReturn(row,mode){return 'https://securitynophone.com/paiement-retour.html?checkout='+encodeURIComponent(row.id)+'&result='+mode;}
+// A standard carton holds at most the verified number of pouches. The first
+// outbound and return shipment is included; each extra carton has a fixed TTC fee.
+export function standardTransport(quantity,cfg){
+ const cap=cfg.standard_parcel_capacity,extra=cfg.standard_extra_parcel_cents;
+ if(cap==null&&extra==null)return null; // Legacy single-shipment configuration.
+ if(!Number.isSafeInteger(cap)||cap<1||!Number.isSafeInteger(extra)||extra<0)throw Error('logistics_quote_required');
+ const parcels=Math.ceil(quantity/cap),transportExtraCents=(parcels-1)*extra;
+ if(!Number.isSafeInteger(transportExtraCents))throw Error('logistics_quote_required');
+ return {parcels,parcelCapacity:cap,extraParcelCents:extra,transportExtraCents};
+}
 function hasStandard(input,cfg){
  return cfg.standard_enabled===true&&Number.isInteger(cfg.standard_max_qty)&&input.quantity<=cfg.standard_max_qty&&input.standardDelivery
   &&input.country==='FR'&&/^\d{5}$/.test(input.postalCode)&&! /^(20|97|98)/.test(input.postalCode)
@@ -76,7 +86,8 @@ export function createCheckoutService({db,paypal,environment='sandbox',today=par
    logistics={id:logistics.id,extras:Number(logistics.extra_cents),holdStart:logistics.hold_start,holdEnd:logistics.hold_end,openers:logistics.openers};
   }else if(hasStandard(input,cfg)){
    cancellationTerms=cfg.customer_cancellation_terms?.[locale]||'';
-   logistics={id:null,extras:0,holdStart:plus(input.start,-cfg.shipping_before),holdEnd:plus(input.end,cfg.shipping_after),openers:1};
+   const transport=standardTransport(input.quantity,cfg);
+   logistics={id:null,extras:transport?.transportExtraCents??0,holdStart:plus(input.start,-cfg.shipping_before),holdEnd:plus(input.end,cfg.shipping_after),openers:1,transport};
   }
   if(!logistics||!cancellationTerms)return {eligible:false,reason:'logistics_quote_required',quote:base,input,contact,hash,cfg};
   if(day(logistics.holdStart)<day(date)||day(logistics.holdStart)>day(input.start)||day(logistics.holdEnd)<day(input.end)||day(logistics.holdEnd)-day(logistics.holdStart)>730)
@@ -113,7 +124,7 @@ export function createCheckoutService({db,paypal,environment='sandbox',today=par
   if(!p.eligible)throw Error(p.reason);
   if(p.cfg.terms_version!==raw.acceptedTermsVersion||p.quote.serviceCents!==raw.acceptedServiceCents||p.quote.cautionCents!==raw.acceptedCautionCents)throw Error('price_changed');
   const {input,contact,logistics}=p;
-  const row=await rpc('prepare',{p_id:makeId(),p_key:raw.requestKey,p_hash:hash,p_session:sessionHash,p_email:await fingerprint(contact.email),p_ip:await fingerprint(ip),p_request:input,p_contact:contact,p_quote:{...p.quote,termsVersion:p.cfg.terms_version,cancellationTerms:p.cancellationTerms},p_start:input.start,p_end:input.end,p_hold_start:logistics.holdStart,p_hold_end:logistics.holdEnd,p_window:input.windowQty,p_opaque:input.opaqueQty,p_openers:logistics.openers,p_quote_id:logistics.id});
+  const row=await rpc('prepare',{p_id:makeId(),p_key:raw.requestKey,p_hash:hash,p_session:sessionHash,p_email:await fingerprint(contact.email),p_ip:await fingerprint(ip),p_request:input,p_contact:contact,p_quote:{...p.quote,transport:logistics.transport??null,termsVersion:p.cfg.terms_version,cancellationTerms:p.cancellationTerms},p_start:input.start,p_end:input.end,p_hold_start:logistics.holdStart,p_hold_end:logistics.holdEnd,p_window:input.windowQty,p_opaque:input.opaqueQty,p_openers:logistics.openers,p_quote_id:logistics.id});
   return attachOrder(row);
  }
  async function settle(row,c){
@@ -184,7 +195,7 @@ export function createCheckoutService({db,paypal,environment='sandbox',today=par
   await reconcileOrCapture(row,{allowCapture:e.event_type==='CHECKOUT.ORDER.APPROVED'});
  }
  return {
-  async preview(raw){const p=await plan(raw);const q=p.quote;return {eligible:p.eligible,reason:p.reason,serviceCents:q.serviceCents??(Number.isSafeInteger(q.baseCents)&&Number.isSafeInteger(q.agentCents)?q.baseCents+q.agentCents+(p.logistics?.extras??0):null),cautionCents:q.cautionCents??null,baseCents:q.baseCents??null,agentCents:q.agentCents??null,termsVersion:p.cfg.terms_version,cancellationTerms:p.cancellationTerms??null,currency:'EUR'};},
+  async preview(raw){const p=await plan(raw);const q=p.quote;return {eligible:p.eligible,reason:p.reason,serviceCents:q.serviceCents??(Number.isSafeInteger(q.baseCents)&&Number.isSafeInteger(q.agentCents)?q.baseCents+q.agentCents+(p.logistics?.extras??0):null),cautionCents:q.cautionCents??null,baseCents:q.baseCents??null,agentCents:q.agentCents??null,transport:p.logistics?.transport??null,termsVersion:p.cfg.terms_version,cancellationTerms:p.cancellationTerms??null,currency:'EUR'};},
   create,
   async capture(id,token){const row=await ownerRow(id,token);return output(await reconcileOrCapture(row),now());},
   async status(id,token){const row=await ownerRow(id,token);return output(await reconcileOrCapture(row,{allowCapture:false}).catch(()=>row),now());},

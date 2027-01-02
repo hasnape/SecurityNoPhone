@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createCheckoutService} from './checkout-service.mjs';
+import {createCheckoutService,standardTransport} from './checkout-service.mjs';
 const TODAY='2027-01-02',NOW=Date.parse(TODAY+'T12:00:00Z');
 const token='a'.repeat(64), key='11111111-1111-4111-8111-111111111111';
 const id='22222222-2222-4222-8222-222222222222';
 const req={offer:'event_mini',quantity:49,windowQty:49,opaqueQty:0,start:'2027-01-12',end:'2027-01-12',mode:'sans',country:'FR',postalCode:'69007',standardDelivery:true,contact:{name:'TEST',email:'test@example.com',address:'Lyon 69007'},requestKey:key,sessionToken:token,acceptedServiceCents:6900,acceptedCautionCents:1725,acceptedTermsVersion:'snf-20270102-v1'};
-function harness({stock='available',captureStatus='COMPLETED',captureAmount='69.00',approvalStatus='APPROVED'}={}){
+function harness({stock='available',captureStatus='COMPLETED',captureAmount='69.00',approvalStatus='APPROVED',expectedServiceCents=6900}={}){
  let row=null,createCount=0,captureCount=0,refundCount=0,event=null,eventDone=false,proof=true;
  const cfg={enabled:true,accept_new:true,bridge_ready:true,standard_enabled:true,standard_max_qty:1000,shipping_before:5,shipping_after:7,terms_version:'snf-20270102-v1',customer_cancellation_terms:{fr:'Sandbox terms only'}};
  const db={rpc:async(name,a)=>{
@@ -37,7 +37,7 @@ function harness({stock='available',captureStatus='COMPLETED',captureAmount='69.
   }
  }};
  const paypal={
-  async createOrder(a){createCount++;assert.equal(a.quote.serviceCents,6900);assert.equal(a.reference,id);assert.equal(a.idempotencyKey,id+'-create');assert.equal(new URL(a.returnUrl).origin,'https://securitynophone.com');return {id:'TESTORDER001',approvalUrl:'https://www.sandbox.paypal.com/checkoutnow?token=TESTORDER001'}},
+  async createOrder(a){createCount++;assert.equal(a.quote.serviceCents,expectedServiceCents);assert.equal(a.reference,id);assert.equal(a.idempotencyKey,id+'-create');assert.equal(new URL(a.returnUrl).origin,'https://securitynophone.com');return {id:'TESTORDER001',approvalUrl:'https://www.sandbox.paypal.com/checkoutnow?token=TESTORDER001'}},
   async inspectOrder(){return {id:row.order_id,status:approvalStatus,purchase_units:[{reference_id:id,custom_id:id,amount:{value:'69.00',currency_code:'EUR'},payments:{captures:row?.capture_id?[{id:row.capture_id,status:captureStatus,amount:{currency_code:'EUR',value:captureAmount}}]:[]}}]}},
   async captureOrder(a){captureCount++;assert.equal(a.idempotencyKey,id+'-capture');return {captureId:'TESTCAPTURE1',status:captureStatus,paid:captureStatus==='COMPLETED',amount:captureAmount,currency:'EUR'}},
   async refundCapture(a){refundCount++;assert.equal(a.idempotencyKey,id+'-refund');return {refundId:'TESTREFUND1',status:'COMPLETED',amount:'69.00',currency:'EUR'}},
@@ -60,3 +60,23 @@ test('full refund uses stored capture and idempotent refund key',async()=>{const
 test('unsigned webhook rejected and duplicates deduplicated',async()=>{const {service,denyProof}=harness();await service.create(req);const body=JSON.stringify({id:'WH-TEST',event_type:'CHECKOUT.ORDER.APPROVED',resource:{id:'TESTORDER001'}});const h=new Headers();const a=await service.enqueueWebhook({rawBody:body,headers:h,webhookId:'hook'});assert.equal(a.duplicate,false);const b=await service.enqueueWebhook({rawBody:body,headers:h,webhookId:'hook'});assert.equal(b.duplicate,true);await service.drainOne();assert.equal((await service.status(id,token)).state,'paid_stock');denyProof();await assert.rejects(service.enqueueWebhook({rawBody:body,headers:h,webhookId:'hook'}),/webhook_invalid/)});
 
 test('pausing new sales leaves existing capture and idempotent status available',async()=>{const {service,cfg}=harness();await service.create(req);cfg.accept_new=false;await assert.rejects(service.preview(req),/checkout_paused/);assert.equal((await service.create(req)).id,id);assert.equal((await service.capture(id,token)).state,'paid_stock')});
+
+const multipartConfig=cfg=>Object.assign(cfg,{standard_max_qty:100000,standard_parcel_capacity:95,standard_extra_parcel_cents:3198});
+const multi=(q,offer='location_personnalisee',date='2027-03-15')=>({...req,offer,quantity:q,windowQty:q,start:date,end:date});
+test('parcel transport rounds up, includes first round trip and never alters base rental',async()=>{
+ const {service,cfg}=harness();multipartConfig(cfg);
+ for(const [q,offer,base,caution,parcels,total] of [[49,'event_mini',6900,1725,1,6900],[95,'location_personnalisee',10900,2725,1,10900],[96,'location_personnalisee',10900,2725,2,14098],[97,'event_essentiel',10900,2725,2,14098],[182,'event_confort',18900,4725,2,22098],[303,'event_grand',29900,7475,4,39494],[484,'event_prestige',44900,11225,6,60890]]){
+  const p=await service.preview(multi(q,offer));assert.equal(p.eligible,true);assert.equal(p.baseCents,base);assert.equal(p.cautionCents,caution);assert.equal(p.serviceCents,total);assert.deepEqual(p.transport,{parcels,parcelCapacity:95,extraParcelCents:3198,transportExtraCents:(parcels-1)*3198});
+ }
+ const p=await service.preview(multi(1000));assert.equal(p.transport.parcels,11);assert.equal(p.transport.transportExtraCents,31980);assert.equal(p.serviceCents,124868);
+ assert.equal(standardTransport(95,{standard_parcel_capacity:null,standard_extra_parcel_cents:null}),null);
+ assert.throws(()=>standardTransport(96,{standard_parcel_capacity:0,standard_extra_parcel_cents:3198}),/logistics_quote_required/);
+});
+test('multi-carton stock rules fail closed before J+30, and extra fees cannot be tampered with',async()=>{
+ const {service,cfg,counts,getRow}=harness({stock:'insufficient',expectedServiceCents:22098});multipartConfig(cfg);
+ const a=await service.preview(multi(182,'event_confort','2027-01-31'));assert.equal(a.eligible,false);assert.equal(a.reason,'stock_insufficient_before_30_days');
+ const raw=multi(182,'event_confort','2027-02-01');const b=await service.preview(raw);assert.equal(b.eligible,true);assert.equal(b.reason,'replenishment_30_days');
+ await assert.rejects(service.create({...raw,acceptedServiceCents:18900,acceptedCautionCents:4725}),/price_changed/);
+ assert.equal(counts().createCount,0);await service.create({...raw,acceptedServiceCents:22098,acceptedCautionCents:4725});assert.equal(getRow().quote.transport.transportExtraCents,3198);assert.equal(counts().createCount,1);
+ for(const changes of [{country:'DZ'},{branding:true},{standardDelivery:false},{postalCode:'20000'},{notes:'expédition exceptionnelle'}])assert.equal((await service.preview({...raw,...changes})).reason,'logistics_quote_required');
+});

@@ -256,9 +256,9 @@ build('guide-formation-equipes.pdf', 'Guide de formation des équipes', [
 build('grille-offres-2026.pdf', 'Grille des offres SecurityNoPhone 2026', [
     p('Offres et tarifs', TITLE),
     p(NOTICE),
-    p('Le délai précède l’événement, le début de location ou la livraison souhaitée pour un achat. Le devis ou le paiement en ligne lorsqu’il est proposé confirme les dates, modèles, transport et montant. Tarifs TTC indicatifs. Une simple demande ne vaut pas réservation.', SMALL),
+    p('Le délai précède l’événement, le début de location ou la livraison souhaitée pour un achat. Le devis ou le paiement en ligne lorsqu’il est proposé confirme les dates, modèles, transport et montant. Tarifs TTC indicatifs (*) hors colis supplémentaires : voir logistique page 2. Une demande seule ne vaut pas réservation.', SMALL),
     *section('1. Location à la journée - particuliers et professionnels'),
-    table(['Pack', 'Pochettes', 'Prix TTC', 'Caution (25 %)'],
+    table(['Pack', 'Pochettes', 'Location TTC*', 'Caution (25 %)'],
           [['Mini','49','69 €','17,25 €'], ['Essentiel','97','109 €','27,25 €'],
            ['Confort','182','189 €','47,25 €'], ['Grand événement','303','299 €','74,75 €'],
            ['Prestige','484','449 €','112,25 €']], [.28,.18,.23,.31]),
@@ -294,10 +294,7 @@ build('grille-offres-2026.pdf', 'Grille des offres SecurityNoPhone 2026', [
              '100 € TTC par agent et par journée de 7 heures maximum. '
              'Hors de Lyon, déplacement et hébergement si nécessaire en supplément, sur devis.'),
     *section('8. Acheminement et retour',
-             'Pour les locations, livraison standard et retour prépayé Mondial Relay '
-             'si dimensions, poids et Point Relais/Locker compatibles. '
-             'Colis exceptionnels ou multiples chiffrés au devis. '
-             'Retour à expédier sous 48 h après utilisation ; les retards imputables au transporteur ne sont pas facturés. Achat : livraison standard selon le colis confirmé.'),
+             'Location France métropolitaine hors Corse : 1 carton Mondial Relay aller-retour prépayé inclus (95 pochettes max). Chaque carton supplémentaire : 31,98 € TTC aller-retour, calculés avant paiement. Autres envois sur devis. Retour sous 48 h ; aucun frais pour retard imputable au transporteur. Achat : livraison selon le colis confirmé.'),
     *section('9. Modèles et disponibilité',
              'Avec fenêtre, l’écran reste accessible et l’image de la caméra avant est floutée. Sans fenêtre, l’écran reste inaccessible dans la pochette fermée. Pour un lot mixte, détaillez les deux quantités. Le délai dépend du total. La disponibilité se vérifie pour chaque modèle.',
              'Exemple : 90 avec fenêtre et 10 sans fenêtre = 100 pochettes. Vérifier le stock réel des deux modèles, les aimants et le transport. Si le stock manque, réapprovisionnement à J+30 minimum ; le volume demandé seul ne suffit pas à décider.'),
