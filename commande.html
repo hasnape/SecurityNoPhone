@@ -45,7 +45,7 @@
         </div>
 
         <div class="border rounded-3 p-3 mt-2 mb-3 bg-light"><h3 class="h6" data-i18n="custom_rental_section_title">Location personnalisée dès 10 pochettes, durée libre</h3><p class="small" data-i18n="custom_rental_section_intro">Même grille pour tous dès 10 pochettes, sans plafond de quantité ni engagement minimum. Dates libres et estimation immédiate ; disponibilité confirmée au devis.</p><a class="btn btn-primary" href="#location_personnalisee" data-i18n="rental_single_cta">Calculer ma location</a></div>
-        <p class="small mb-0"><a href="suivi.html" data-i18n="nav_tracking">Suivi de commande</a> · <a href="documents/support/grille-offres-2026.pdf?v=20270102-parcels-v1" data-i18n="support_prices_pdf_cta">Télécharger la grille commerciale à jour (PDF)</a> <span class="small text-muted d-block mt-2" data-i18n="pdf_deposit_update_notice">Grille à jour avec délais par quantité, tarifs, cautions et conditions de retour.</span></p>
+        <p class="small mb-0"><a href="suivi.html" data-i18n="nav_tracking">Suivi de commande</a> · <a href="documents/support/grille-offres-2026.pdf?v=20270102-grouping-auto-v2" data-i18n="support_prices_pdf_cta">Télécharger la grille commerciale à jour (PDF)</a> <span class="small text-muted d-block mt-2" data-i18n="pdf_deposit_update_notice">Grille à jour avec délais par quantité, tarifs, cautions et conditions de retour.</span></p>
       </details><div class="row gy-4">
         <div class="col-lg-7">
           <form action="https://formspree.io/f/mbgyqblr" method="POST" id="orderForm" data-order-form
@@ -283,7 +283,7 @@
               </div>
               <label class="form-check my-3"><input type="checkbox" class="form-check-input" id="snfCheckoutStandard"> <span class="form-check-label" data-i18n="checkout_standard">J’accepte la livraison et le retour standard en Point Relais ou Locker pour chaque colis compatible.</span></label>
               <p class="small mb-2" data-i18n="checkout_transport_policy">France métropolitaine (hors Corse) : 95 pochettes maximum par carton standard. Un aller-retour est inclus ; chaque carton supplémentaire coûte 31,98 € TTC aller-retour. Le nombre de cartons et le prix exact sont calculés avant paiement.</p>
-              <p class="small text-muted mt-2 mb-0" data-i18n="transport_grouping_note">Pour les volumes importants, le regroupement en Point Relais est automatiquement proposé lorsque le format du colis et les tarifs du transporteur ont été vérifiés. À défaut, le calcul standard reste applicable. Si vous souhaitez un regroupement spécifique, précisez-le dans votre demande sans paiement ; le prix sera confirmé par devis avant règlement.</p>
+              <p class="small text-muted mt-2 mb-0" data-i18n="transport_grouping_note">Pour les gros volumes, le calculateur choisit automatiquement le transport le moins cher. Carton regroupé prévu jusqu’à 182 pochettes en Point Relais : 51,98 € TTC aller-retour. Le premier forfait standard de 31,98 € est déjà inclus dans la location. Le nombre de colis est estimé ; le prix affiché et accepté avant paiement reste celui de la réservation. Configurations particulières sur devis.</p>
               <input id="snfCheckoutApprovedQuote" type="hidden">
               <div id="snfCheckoutQuoteLoader" class="my-2" hidden>
                  <p class="small" data-i18n="checkout_quote_email">Si vous avez reçu un devis, saisissez l’adresse e-mail du devis dans le champ ci-dessus.</p>
@@ -369,7 +369,7 @@
   <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
   <script>AOS.init();</script>
 
-  <script src="js/translations.js?v=20270102-grouping-auto-v1"></script>
+  <script src="js/translations.js?v=20270102-grouping-auto-v2"></script>
 
   <script src="js/main.js?v=20261221-devis-v1"></script>
   <script src="js/checkout-config.js?v=20270102-live-v1"></script>
