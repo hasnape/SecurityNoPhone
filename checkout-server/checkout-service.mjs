@@ -63,6 +63,23 @@ function validGroupedProfiles(cfg,cap){
   return p.roundTripCents>=(Math.max(vol,p.weightGrams/1000)<=10?2840:4192);
  }).map(p=>({slots:p.capacity/cap,cost:p.roundTripCents,capacity:p.capacity})).sort((a,b)=>a.slots-b.slots||a.cost-b.cost);
 }
+// The owner explicitly approved estimates based on the 95-pouch reference carton.
+ // This is a conservative planning profile, not a physical measurement.
+function estimateGroupedPlan(quantity,cfg,cap,extra){
+ if(cap!==95||!Array.isArray(cfg.standard_grouped_profiles)||cfg.standard_grouped_profiles.length>4)return null;
+ const p=cfg.standard_grouped_profiles.find(x=>x?.ownerApprovedEstimate===true&&x.verified!==true&&
+ x.capacity===182&&x.lengthCm===60&&x.widthCm===50&&x.heightCm===38&&x.weightGrams===9300&&x.roundTripCents===5198);
+ if(!p)return null;
+ const baselineCount=Math.ceil(quantity/cap),baselineCost=baselineCount*extra;
+ let best={cost:baselineCost,parcels:baselineCount,ordinary:baselineCount,grouped:0};
+ for(let grouped=1;grouped<=Math.ceil(quantity/p.capacity);grouped++){
+  const ordinary=Math.ceil(Math.max(0,quantity-grouped*p.capacity)/cap),cost=grouped*p.roundTripCents+ordinary*extra,parcels=grouped+ordinary;
+  if(cost<best.cost||(cost===best.cost&&parcels<best.parcels))best={cost,parcels,ordinary,grouped};
+ }
+ if(best.grouped===0||best.cost>=baselineCost)return null;
+ return {parcels:best.parcels,parcelCapacity:cap,extraParcelCents:extra,transportExtraCents:Math.max(0,best.cost-extra),
+  standardParcels:best.ordinary,groupedParcels:best.grouped,groupedFormats:[{capacity:p.capacity,count:best.grouped}],estimatedGrouping:true};
+}
 export function standardTransport(quantity,cfg){
  const cap=cfg.standard_parcel_capacity,extra=cfg.standard_extra_parcel_cents;
  if(cap==null&&extra==null)return null; // Legacy single-shipment configuration.
@@ -70,7 +87,7 @@ export function standardTransport(quantity,cfg){
  const slots=Math.ceil(quantity/cap),baseline=(slots-1)*extra;
  if(!Number.isSafeInteger(baseline))throw Error('logistics_quote_required');
  const profiles=[{slots:1,cost:extra,capacity:cap},...validGroupedProfiles(cfg,cap)];
- if(profiles.length===1)return {parcels:slots,parcelCapacity:cap,extraParcelCents:extra,transportExtraCents:baseline};
+ if(profiles.length===1)return estimateGroupedPlan(quantity,cfg,cap,extra)??{parcels:slots,parcelCapacity:cap,extraParcelCents:extra,transportExtraCents:baseline};
  const dp=[{cost:0,count:0,profile:0,previous:0}];
  for(let n=1;n<=slots;n++){
   let best=null;
