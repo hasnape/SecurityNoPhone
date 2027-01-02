@@ -10,6 +10,7 @@ async function run(){
   const w=dom.window,d=w.document;await tick();
   d.documentElement.lang=lang;
   w.eval(read('js/translations.js'));
+  for(const node of d.querySelectorAll('[data-i18n]')){const value=w.translations[lang][node.dataset.i18n];if(value&&node.tagName!=='META')node.textContent=value;}
   w.snfCheckoutConfig={enabled:true,serviceEnabled:true,adminEnabled:false,endpoint:'/__checkout-test'};
   const e=id=>d.getElementById(id);
   const fields={offerType:'event_mini',pouchModel:'avec_fenetre',quantity:'49',requestedDate:'2099-01-02',rentalMode:'sans',nom:'TEST',email:'test@example.invalid',adresse:'Lyon 69007',snfCheckoutCountry:'FR',snfCheckoutPostal:'69007'};
@@ -24,7 +25,11 @@ async function run(){
   };
   w.eval(read('js/checkout-online.js'));d.dispatchEvent(new w.Event('DOMContentLoaded'));
   assert.equal(e('snfCheckoutPanel').hidden,false);
-  assert.equal(d.querySelector('[data-i18n="checkout_availability_note"]').textContent,w.translations[lang].checkout_availability_note);
+  assert.equal(d.querySelector('[data-i18n="availability_note"]').textContent,w.translations[lang].availability_note);
+  assert.equal(d.querySelector('[data-i18n="notice_short"]').textContent,w.translations[lang].notice_short);
+  assert.equal(d.querySelector('[data-i18n="large_booking_terms"]').textContent,w.translations[lang].large_booking_terms);
+  assert.notEqual(w.translations[lang].notice_short,w.translations[lang].checkout_lead_rule);
+  assert.notEqual(w.translations[lang].large_booking_terms,w.translations[lang].checkout_intro);
   assert.equal(e('snfCheckoutPay').disabled,true);
   e('snfCheckoutPreview').click();await tick();
   assert.equal(calls.at(-1).action,'preview');assert.equal(e('snfCheckoutSummary').hidden,false);
