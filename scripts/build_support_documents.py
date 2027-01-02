@@ -294,7 +294,7 @@ build('grille-offres-2026.pdf', 'Grille des offres SecurityNoPhone 2026', [
              '100 € TTC par agent et par journée de 7 heures maximum. '
              'Hors de Lyon, déplacement et hébergement si nécessaire en supplément, sur devis.'),
     *section('8. Acheminement et retour',
-             'Location France métropolitaine hors Corse : 1 carton Mondial Relay aller-retour prépayé inclus (95 pochettes max). Chaque carton supplémentaire : 31,98 € TTC aller-retour, calculés avant paiement. Autres envois sur devis. Retour sous 48 h ; aucun frais pour retard imputable au transporteur. Achat : livraison selon le colis confirmé.'),
+             'Location France métropolitaine hors Corse : premier forfait standard de 31,98 € TTC aller-retour inclus (95 pochettes max). Carton standard : 31,98 € ; regroupé en Point Relais jusqu’à 182 pochettes estimées : 51,98 €. Le calculateur sélectionne le transport le moins cher avant paiement. Nombre de colis estimé ; prix accepté définitif. Autres envois sur devis. Retour sous 48 h ; aucun frais pour retard du transporteur. Achat : livraison selon le colis confirmé.'),
     *section('9. Modèles et disponibilité',
              'Avec fenêtre, l’écran reste accessible et l’image de la caméra avant est floutée. Sans fenêtre, l’écran reste inaccessible dans la pochette fermée. Pour un lot mixte, détaillez les deux quantités. Le délai dépend du total. La disponibilité se vérifie pour chaque modèle.',
              'Exemple : 90 avec fenêtre et 10 sans fenêtre = 100 pochettes. Vérifier le stock réel des deux modèles, les aimants et le transport. Si le stock manque, réapprovisionnement à J+30 minimum ; le volume demandé seul ne suffit pas à décider.'),
