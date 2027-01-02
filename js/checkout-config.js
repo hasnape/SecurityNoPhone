@@ -1,8 +1,7 @@
-// Release switch. Keep OFF until live credential, signed webhook, worker,
-// transport rules, consumer terms and actual customer journey are validated.
+// Live checkout: the server remains the final authority and can pause new sales.
 window.snfCheckoutConfig=Object.freeze({
-  enabled:false, // New customer checkout only.
-  serviceEnabled:false, // Existing return/status/capture after a sales pause.
-  adminEnabled:false, // Existing payments/refunds stay operable after pause.
+  enabled:true, // New customer checkout only.
+  serviceEnabled:true, // Existing return/status/capture after a sales pause.
+  adminEnabled:true, // Existing payments/refunds stay operable after pause.
   endpoint:'https://djssmjjxydwdwxhukcgf.supabase.co/functions/v1/snf-checkout'
 });
