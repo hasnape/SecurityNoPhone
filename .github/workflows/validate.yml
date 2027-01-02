@@ -9,7 +9,7 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Check out the exact candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -23,3 +23,17 @@ jobs:
           package-manager-cache: false
       - name: Validate source and regressions
         run: python3 scripts/validate_release.py
+
+      - name: Install browser test dependencies for the checkout candidate only
+        if: github.ref == 'refs/heads/draft/paypal-checkout-stock-or-30-days-20270101'
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - name: Mobile checkout test with simulated payment gateway, no real requests
+        if: github.ref == 'refs/heads/draft/paypal-checkout-stock-or-30-days-20270101'
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/snf-preview.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/commande.html >/dev/null && break; sleep 1; done
+          node tests/checkout-mobile.cjs

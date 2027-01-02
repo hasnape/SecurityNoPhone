@@ -57,7 +57,7 @@
   let result=null,booking=null,busy=false,seq=0,loadedQuote=false;
   const q=(id)=>panel.querySelector(id);
   const noticeMap={notice_short:'checkout_lead_rule',availability_note:'checkout_availability_note',large_booking_terms:'checkout_intro'};
-  for(const [oldKey,newKey] of Object.entries(noticeMap)){for(const el of form.querySelectorAll('[data-i18n=+oldKey+]')){el.dataset.i18n=newKey;el.textContent=t(newKey);}}
+  for(const [oldKey,newKey] of Object.entries(noticeMap)){for(const el of form.querySelectorAll(`[data-i18n="${oldKey}"]`)){el.dataset.i18n=newKey;el.textContent=t(newKey);}}
   const optional=()=>allowedOffers.has(val(form,'#offerType'));
   function update(){
    panel.hidden=!optional();if(panel.hidden)return;
