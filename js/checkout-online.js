@@ -65,7 +65,7 @@
     q('#snfCheckoutService').textContent=money(result.serviceCents);q('#snfCheckoutCaution').textContent=money(result.cautionCents);
     const transportLine=q('#snfCheckoutTransport');
     if(transportLine){const v=result.transport;transportLine.hidden=!(v&&Number.isSafeInteger(v.parcels)&&Number.isSafeInteger(v.transportExtraCents));
-      transportLine.textContent=transportLine.hidden?'':t('checkout_transport_breakdown').replace('{base}',money(result.baseCents)).replace('{n}',v.parcels).replace('{extra}',money(v.transportExtraCents));}
+      transportLine.textContent=transportLine.hidden?'':t(v.groupedParcels>0?'checkout_transport_grouped_breakdown':'checkout_transport_breakdown').replace('{base}',money(result.baseCents)).replace('{n}',v.parcels).replace('{g}',v.groupedParcels||0).replace('{extra}',money(v.transportExtraCents));}
     if(q('#snfCheckoutCancellationTerms'))q('#snfCheckoutCancellationTerms').textContent=result.cancellationTerms||'';
     if(q('#snfCheckoutBookingDetails')&&booking)q('#snfCheckoutBookingDetails').textContent=t('checkout_booking_details').replace('{q}',booking.quantity).replace('{w}',booking.windowQty).replace('{o}',booking.opaqueQty).replace('{start}',booking.start).replace('{end}',booking.end).replace('{address}',booking.contact.address);
     q('#snfCheckoutPay').textContent=t('checkout_pay').replace('{price}',money(result.serviceCents));
